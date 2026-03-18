@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/snapshot",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/candles",
+      "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/cron/candles-daily",
+      "schedule": "10 0 * * *"
+    },
+    {
+      "path": "/api/cron/funding",
+      "schedule": "15 * * * *"
+    }
+  ]
+}

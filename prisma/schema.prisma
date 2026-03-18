@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PriceSnapshot {
+  id           BigInt   @id @default(autoincrement())
+  asset        String
+  markPx       Decimal  @map("mark_px")
+  openInterest Decimal  @map("open_interest")
+  funding      Decimal
+  volume24h    Decimal  @map("volume_24h")
+  capturedAt   DateTime @default(now()) @map("captured_at")
+
+  @@index([asset, capturedAt(sort: Desc)])
+  @@map("price_snapshots")
+}
+
+model HourlyCandle {
+  id       BigInt   @id @default(autoincrement())
+  asset    String
+  openTime DateTime @map("open_time")
+  open     Decimal
+  high     Decimal
+  low      Decimal
+  close    Decimal
+  volume   Decimal
+  trades   Int
+
+  @@unique([asset, openTime])
+  @@index([asset, openTime(sort: Desc)])
+  @@map("hourly_candles")
+}
+
+model DailyCandle {
+  id        BigInt   @id @default(autoincrement())
+  asset     String
+  openTime  DateTime @map("open_time")
+  open      Decimal
+  high      Decimal
+  low       Decimal
+  close     Decimal
+  volume    Decimal
+  trades    Int
+  cmcVolume Decimal? @map("cmc_volume")
+  marketCap Decimal? @map("market_cap")
+
+  @@unique([asset, openTime])
+  @@index([asset, openTime(sort: Desc)])
+  @@map("daily_candles")
+}
+
+model FundingHistory {
+  id          BigInt   @id @default(autoincrement())
+  asset       String
+  fundingRate Decimal  @map("funding_rate")
+  premium     Decimal
+  time        DateTime
+
+  @@unique([asset, time])
+  @@index([asset, time(sort: Desc)])
+  @@map("funding_history")
+}
+
+model MacroCandle {
+  id       BigInt   @id @default(autoincrement())
+  symbol   String
+  date     DateTime
+  open     Decimal
+  high     Decimal
+  low      Decimal
+  close    Decimal
+  volume   Decimal
+
+  @@unique([symbol, date])
+  @@index([symbol, date(sort: Desc)])
+  @@map("macro_candles")
+}
+
+model MovingAverage {
+  id       BigInt   @id @default(autoincrement())
+  asset    String
+  date     DateTime
+  ma50     Decimal? @map("ma_50")
+  ma200    Decimal? @map("ma_200")
+  ma500    Decimal? @map("ma_500")
+  div50    Decimal? @map("div_50")
+  div200   Decimal? @map("div_200")
+  div500   Decimal? @map("div_500")
+  slope50  Decimal? @map("slope_50")
+  slope200 Decimal? @map("slope_200")
+  slope500 Decimal? @map("slope_500")
+  streak50  Int?    @map("streak_50")
+  streak200 Int?    @map("streak_200")
+  streak500 Int?    @map("streak_500")
+  pctDiv50    Decimal? @map("pct_div_50")
+  pctDiv200   Decimal? @map("pct_div_200")
+  pctDiv500   Decimal? @map("pct_div_500")
+  pctSlope50  Decimal? @map("pct_slope_50")
+  pctSlope200 Decimal? @map("pct_slope_200")
+  pctSlope500 Decimal? @map("pct_slope_500")
+  pctStreak50  Decimal? @map("pct_streak_50")
+  pctStreak200 Decimal? @map("pct_streak_200")
+  pctStreak500 Decimal? @map("pct_streak_500")
+  vol50    Decimal? @map("vol_50")
+  vol200   Decimal? @map("vol_200")
+  vol500   Decimal? @map("vol_500")
+  pctVol50    Decimal? @map("pct_vol_50")
+  pctVol200   Decimal? @map("pct_vol_200")
+  pctVol500   Decimal? @map("pct_vol_500")
+  zScore50  Decimal? @map("z_score_50")
+  zScore200 Decimal? @map("z_score_200")
+  zScore500 Decimal? @map("z_score_500")
+  pctZScore50  Decimal? @map("pct_z_score_50")
+  pctZScore200 Decimal? @map("pct_z_score_200")
+  pctZScore500 Decimal? @map("pct_z_score_500")
+
+  @@unique([asset, date])
+  @@index([asset, date(sort: Desc)])
+  @@map("moving_averages")
+}
