@@ -68,7 +68,7 @@ async function backfillAsset(asset: string): Promise<number> {
 }
 
 // Top 10 assets by volume on Hyperliquid
-const TOP_10 = ["BTC", "ETH", "SOL", "ARB", "DOGE", "AVAX", "BNB", "WIF", "kPEPE", "SUI"];
+const TOP_10 = ["BTC", "ETH", "SOL", "ARB", "DOGE", "AVAX", "BNB", "WIF", "SUI", "HYPE"];
 
 export async function GET(req: NextRequest) {
     if (CRON_SECRET) {

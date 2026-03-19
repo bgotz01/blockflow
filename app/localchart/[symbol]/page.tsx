@@ -5,13 +5,15 @@ import { useParams, useRouter } from "next/navigation";
 import LocalChart from "../../components/LocalChart";
 import DivergenceChart from "../../components/DivergenceChart";
 import TrendPercentile from "../../components/TrendPercentile";
+import MetricsPanel from "../../components/MetricsPanel";
 import VolatilityChart from "../../components/VolatilityChart";
 import ZScoreChart from "../../components/ZScoreChart";
 import SlopeChart from "../../components/SlopeChart";
 import CorrelationChart from "../../components/CorrelationChart";
+import RatioChart from "../../components/RatioChart";
 import { useTheme } from "../../providers";
 
-type View = "price" | "divergence" | "trend" | "volatility" | "zscore" | "slope" | "correlation" | "all";
+type View = "price" | "divergence" | "trend" | "volatility" | "zscore" | "slope" | "correlation" | "ratio" | "all";
 const VIEWS: { id: View; label: string }[] = [
     { id: "all", label: "All" },
     { id: "price", label: "Price" },
@@ -21,6 +23,7 @@ const VIEWS: { id: View; label: string }[] = [
     { id: "zscore", label: "Z-Score" },
     { id: "slope", label: "Slope" },
     { id: "correlation", label: "Correlation" },
+    { id: "ratio", label: "Ratio" },
 ];
 
 export default function LocalChartPage() {
@@ -33,6 +36,7 @@ export default function LocalChartPage() {
     const [symbol, setSymbol] = useState(params.symbol.toUpperCase());
     const [assets, setAssets] = useState<string[]>([]);
     const [view, setView] = useState<View>("all");
+    const [quoteSymbol, setQuoteSymbol] = useState("BTC");
 
     useEffect(() => {
         fetch("/api/db/assets").then((r) => r.json()).then(setAssets).catch(() => { });
@@ -74,6 +78,35 @@ export default function LocalChartPage() {
                     ))}
                 </select>
 
+                {/* Quote symbol dropdown — only in ratio view */}
+                {view === "ratio" && (
+                    <>
+                        <span className="text-sm text-zinc-400 dark:text-zinc-500">/</span>
+                        <select
+                            value={quoteSymbol}
+                            onChange={(e) => setQuoteSymbol(e.target.value)}
+                            className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 cursor-pointer"
+                        >
+                            {assets.map((a) => <option key={a} value={a}>{a}</option>)}
+                        </select>
+                        <button
+                            onClick={() => {
+                                const prev = symbol;
+                                setQuoteSymbol(prev);
+                                setSymbol(quoteSymbol);
+                                router.replace(`/localchart/${quoteSymbol}`);
+                            }}
+                            className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors"
+                            title="Flip"
+                        >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+                                <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+                            </svg>
+                        </button>
+                    </>
+                )}
+
                 {/* View toggles */}
                 <div className="ml-auto flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
                     {VIEWS.map((v) => (
@@ -90,6 +123,8 @@ export default function LocalChartPage() {
                     ))}
                 </div>
             </div>
+
+            <MetricsPanel symbol={symbol} />
 
             {show("price") && (
                 <LocalChart
@@ -144,6 +179,10 @@ export default function LocalChartPage() {
                     macro="NDX"
                     isDark={isDark}
                 />
+            )}
+
+            {view === "ratio" && (
+                <RatioChart baseSymbol={symbol} quoteSymbol={quoteSymbol} />
             )}
 
 

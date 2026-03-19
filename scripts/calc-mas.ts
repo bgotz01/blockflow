@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const ASSETS = ["BTC", "ETH", "SOL", "XRP"];
+const ASSETS = ["BTC", "ETH", "SOL", "XRP", "HYPE"];
 
 function sma(closes: number[], period: number, index: number): number | null {
     if (index < period - 1) return null;

@@ -15,7 +15,7 @@ export async function GET(
             asset: asset.toUpperCase(),
             ...(since ? { openTime: { gte: new Date(since) } } : {}),
         },
-        orderBy: { openTime: "asc" },
+        orderBy: { openTime: "desc" },
         take: limit,
         select: {
             openTime: true,
@@ -28,5 +28,5 @@ export async function GET(
         },
     });
 
-    return NextResponse.json(rows);
+    return NextResponse.json(rows.reverse());
 }
