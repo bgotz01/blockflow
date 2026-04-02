@@ -333,11 +333,13 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
 
             {/* Row 1: title + date presets */}
             <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-sm font-medium text-black dark:text-white mx-auto">Trend Percentile</span>
-                <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
-                    latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                </span>
-                <div className="ml-auto flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="flex-1 flex flex-col items-center">
+                    <span className="text-sm font-medium text-black dark:text-white">Trend Percentile</span>
+                    <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                        latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
+                </div>
+                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
                     {PRESETS.map((pr) => (
                         <button key={pr} onClick={() => setPreset(pr)}
                             className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${preset === pr

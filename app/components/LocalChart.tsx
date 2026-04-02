@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useEffect, useState, useCallback, useRef } from "react";
 import CandleChart, { type MAPoint, type MAVisibility, type ChartTimeScaleRef } from "./CandleChart";
 import { useTheme } from "../providers";
 import type { Candle } from "../lib/hyperliquid";
@@ -131,47 +131,14 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
 
     return (
         <div>
-            {/* Header */}
-            <div className="flex items-center gap-3 flex-wrap mb-6">
-                <h1 className="text-xl font-semibold text-black dark:text-white tracking-tight">
-                    {symbol.toUpperCase()}-PERP
-                </h1>
-                <span className="text-xs text-zinc-400 dark:text-zinc-500 border border-zinc-200 dark:border-zinc-700 rounded px-2 py-0.5">
-                    local DB
-                </span>
-                {last && (
-                    <span className="text-xs text-zinc-400 dark:text-zinc-500">
-                        latest: {new Date(last.T).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                    </span>
-                )}
-                {last && (
-                    <span className="text-lg font-mono text-zinc-700 dark:text-zinc-300">
-                        ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
-                    </span>
-                )}
-                {totalChange !== null && (
-                    <span className={`text-sm font-mono ${totalChange >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                        {totalChange >= 0 ? "+" : ""}{totalChange.toFixed(2)}% period
-                    </span>
-                )}
-                {MA_SYMBOLS.includes(symbol.toUpperCase()) && (
-                    <Link
-                        href={`/pressure/${symbol.toUpperCase()}`}
-                        className="text-xs text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white border border-zinc-200 dark:border-zinc-700 rounded px-2 py-0.5 transition-colors"
-                    >
-                        Trend Pressure ↗
-                    </Link>
-                )}
-            </div>
-
             {/* Chart card */}
             <div className="rounded-xl border border-border bg-card overflow-hidden">
-                {/* Row 1: timeframe toggle (left) + range presets (right) */}
+                {/* Row 1: timeframe toggle (left) + title center + range presets (right) */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 gap-2">
                     <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
                         {(["1h", "1d"] as Timeframe[]).map((tf) => (
                             <button key={tf} onClick={() => setTimeframe(tf)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors
+                                className={`px-4 py-1.5 rounded text-sm font-semibold transition-colors
                                     ${timeframe === tf
                                         ? "bg-black text-white dark:bg-white dark:text-black"
                                         : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
@@ -180,6 +147,16 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                                 {tf}
                             </button>
                         ))}
+                    </div>
+                    <div className="flex-1 flex flex-col items-center">
+                        <span className="text-sm font-medium text-black dark:text-white">
+                            {symbol.toUpperCase()}-PERP
+                        </span>
+                        {last && (
+                            <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                                latest: {new Date(last.T).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            </span>
+                        )}
                     </div>
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                         {RANGES.map((r) => (
@@ -218,6 +195,14 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                                     </button>
                                 ))}
                             </>
+                        )}
+                        {MA_SYMBOLS.includes(symbol.toUpperCase()) && (
+                            <Link
+                                href={`/pressure/${symbol.toUpperCase()}`}
+                                className="text-xs text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white border border-zinc-200 dark:border-zinc-700 rounded px-2 py-0.5 transition-colors"
+                            >
+                                Trend Pressure ↗
+                            </Link>
                         )}
                     </div>
                     <div className="flex items-center gap-2">

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "import-csv": "tsx scripts/import-csv.ts",
-    "calc-mas": "tsx scripts/calc-mas.ts"
+    "calc-mas": "tsx scripts/calc-mas.ts",
+    "daily-update": "bash scripts/daily-update.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",

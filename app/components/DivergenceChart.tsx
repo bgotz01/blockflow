@@ -289,7 +289,7 @@ export default function DivergenceChart({ symbol, isDark, timeScaleRef, height =
                     ))}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-black dark:text-white">Trend Pressure</span>
+                    <span className="text-sm font-medium text-black dark:text-white">Trend Analytics</span>
                     <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
                         latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </span>

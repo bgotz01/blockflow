@@ -54,6 +54,7 @@ export default function RatioChart({ baseSymbol, quoteSymbol }: Props) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [latestRatio, setLatestRatio] = useState<number | null>(null);
+    const [latestDate, setLatestDate] = useState<Date | null>(null);
     const [periodChange, setPeriodChange] = useState<number | null>(null);
     const visibleRangeRef = useRef<{ from: number; to: number } | null>(null);
     const ratioDataRef = useRef<LineData[]>([]);
@@ -114,6 +115,7 @@ export default function RatioChart({ baseSymbol, quoteSymbol }: Props) {
             ma50Ref.current?.setData(sma(data, 50));
             ma200Ref.current?.setData(sma(data, 200));
             setLatestRatio(data[data.length - 1].value as number);
+            setLatestDate(new Date((data[data.length - 1].time as number) * 1000));
             applyRangeToChart(data, activeRange, customFrom, customTo);
             setPeriodChange(calcPeriodChange(data, visibleRangeRef.current));
         } catch (e) {
@@ -221,6 +223,14 @@ export default function RatioChart({ baseSymbol, quoteSymbol }: Props) {
                             {tf}
                         </button>
                     ))}
+                </div>
+                <div className="flex-1 flex flex-col items-center">
+                    <span className="text-sm font-medium text-black dark:text-white">{baseSymbol}/{quoteSymbol} Ratio</span>
+                    {latestDate && (
+                        <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                            latest: {latestDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        </span>
+                    )}
                 </div>
                 <div className="flex items-center gap-1 flex-wrap justify-end">
                     {RANGES.map((r) => (

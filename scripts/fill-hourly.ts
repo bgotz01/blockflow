@@ -8,7 +8,7 @@ import { PrismaClient } from "@prisma/client";
 
 // ── Configure here ────────────────────────────────────────────────────────────
 const FROM_DATE = "2026-03-15";
-const ASSETS = ["BTC", "ETH", "SOL", "ARB", "DOGE", "AVAX", "BNB", "WIF", "SUI", "HYPE"];
+const ASSETS = ["BTC", "ETH", "SOL", "XRP", "ARB", "DOGE", "AVAX", "BNB", "SUI", "HYPE"];
 // ─────────────────────────────────────────────────────────────────────────────
 
 const prisma = new PrismaClient();

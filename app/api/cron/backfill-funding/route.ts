@@ -6,7 +6,7 @@ const CRON_SECRET = process.env.CRON_SECRET;
 
 const HL_GENESIS = 1696118400000; // Oct 1 2023
 
-const TOP_10 = ["BTC", "ETH", "SOL", "ARB", "DOGE", "AVAX", "BNB", "WIF", "SUI", "HYPE"];
+const TOP_10 = ["BTC", "ETH", "SOL", "XRP", "ARB", "DOGE", "AVAX", "BNB", "SUI", "HYPE"];
 
 async function upsertEntries(asset: string, entries: Awaited<ReturnType<typeof getFundingHistory>>): Promise<number> {
     let saved = 0;

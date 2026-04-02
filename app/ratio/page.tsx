@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RatioChart from "../components/RatioChart";
 import { useTheme } from "../providers";
-const DEFAULT_BASE = "ETH";
-const DEFAULT_QUOTE = "BTC";
+const DEFAULT_BASE = "BTC";
+const DEFAULT_QUOTE = "NDX";
 
 export default function RatioPage() {
     const router = useRouter();
@@ -38,6 +38,7 @@ export default function RatioPage() {
                     onChange={(e) => setBase(e.target.value)}
                     className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 cursor-pointer"
                 >
+                    {assets.length === 0 && <option value={base}>{base}</option>}
                     {assets.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
 
@@ -49,6 +50,7 @@ export default function RatioPage() {
                     onChange={(e) => setQuote(e.target.value)}
                     className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 cursor-pointer"
                 >
+                    {assets.length === 0 && <option value={quote}>{quote}</option>}
                     {assets.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
 

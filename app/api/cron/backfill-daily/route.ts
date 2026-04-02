@@ -7,7 +7,7 @@ const HL_GENESIS = 1696118400000;
 // 5000 daily candles = ~13.7 years, so one request covers all history
 const PAGE_MS = 5000 * 24 * 60 * 60 * 1000;
 
-const TOP_10 = ["BTC", "ETH", "SOL", "ARB", "DOGE", "AVAX", "BNB", "WIF", "SUI", "HYPE"];
+const TOP_10 = ["BTC", "ETH", "SOL", "XRP", "ARB", "DOGE", "AVAX", "BNB", "SUI", "HYPE"];
 
 async function backfillAsset(asset: string): Promise<number> {
     const now = Date.now();
