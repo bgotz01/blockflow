@@ -37,6 +37,8 @@ export type MarketData = {
     openInterest: string;
     volume24h: string;
     funding: string;
+    circulatingSupply?: number | null;
+    marketCap?: number | null;
 };
 
 export async function getMarkets(): Promise<MarketData[]> {

@@ -265,6 +265,9 @@ export default function ZScoreChart({ symbol, isDark, timeScaleRef, height = 320
             <div className="p-4">
                 <ZChart maData={maData} visibility={visibility} isDark={isDark} height={height} preset={preset} mode={mode} timeScaleRef={timeScaleRef} />
             </div>
+            <div className="px-4 pb-3 text-xs text-zinc-400 dark:text-zinc-500">
+                Z = (price − MA<sub>N</sub>) / σ<sub>N</sub> — deviation of price from its N-day moving average, normalized by the rolling standard deviation over the same window. Percentile mode ranks the current Z-score within its full historical distribution.
+            </div>
         </div>
     );
 }

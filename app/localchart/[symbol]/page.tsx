@@ -10,13 +10,15 @@ import VolatilityChart from "../../components/VolatilityChart";
 import ZScoreChart from "../../components/ZScoreChart";
 import SlopeChart from "../../components/SlopeChart";
 import CorrelationChart from "../../components/CorrelationChart";
+import MADivergenceChart from "../../components/MADivergenceChart";
 import { useTheme } from "../../providers";
 
-type View = "price" | "divergence" | "trend" | "volatility" | "zscore" | "slope" | "correlation" | "all";
+type View = "price" | "divergence" | "madivergence" | "trend" | "volatility" | "zscore" | "slope" | "correlation" | "all";
 const VIEWS: { id: View; label: string }[] = [
     { id: "all", label: "All" },
     { id: "price", label: "Price" },
     { id: "divergence", label: "Divergence" },
+    { id: "madivergence", label: "MA Divergence" },
     { id: "trend", label: "Trend Percentile" },
     { id: "volatility", label: "Volatility" },
     { id: "zscore", label: "Z-Score" },
@@ -110,6 +112,14 @@ export default function LocalChartPage() {
 
             {show("divergence") && (
                 <DivergenceChart
+                    symbol={symbol}
+                    isDark={isDark}
+                    timeScaleRef={pressureTimeScaleRef}
+                />
+            )}
+
+            {show("madivergence") && (
+                <MADivergenceChart
                     symbol={symbol}
                     isDark={isDark}
                     timeScaleRef={pressureTimeScaleRef}

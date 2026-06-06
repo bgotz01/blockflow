@@ -9,7 +9,7 @@ import { useTheme } from "../providers";
 
 type Timeframe = "1h" | "1d";
 
-const MA_COLORS = { ma50: "#f59e0b", ma200: "#3b82f6" };
+const MA_COLORS = { ma50: "#f59e0b", ma200: "#a855f7" };
 type MAKey = keyof typeof MA_COLORS;
 
 export const RANGES = [
@@ -145,7 +145,7 @@ export default function RatioChart({ baseSymbol, quoteSymbol }: Props) {
         chartRef.current = chart;
 
         seriesRef.current = chart.addSeries(LineSeries, {
-            color: "#3b82f6", lineWidth: 2,
+            color: isDark ? "#e4e4e7" : "#18181b", lineWidth: 2,
             priceLineVisible: false, lastValueVisible: true,
             priceFormat: { type: "price", precision: 6, minMove: 0.000001 },
         });
