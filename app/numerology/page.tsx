@@ -1,5 +1,7 @@
 "use client";
 
+import ZodiacWheel, { CoinEntry } from "../components/ZodiacWheel";
+
 // Chinese zodiac cycles on a 12-year repeating pattern.
 // Year % 12 maps to an animal index (offset calibrated to 2008 = Rat).
 const ZODIAC_ANIMALS = [
@@ -28,14 +30,16 @@ const CNY: Record<number, string> = {
 };
 
 // 2008 was the Year of the Rat → index 0
-function chineseZodiac(isoDate: string) {
+function chineseZodiacIndex(isoDate: string): number {
     const calYear = parseInt(isoDate.slice(0, 4), 10);
     const monthDay = isoDate.slice(5); // "MM-DD"
     const cny = CNY[calYear];
-    // If the date falls before Chinese New Year, it's still the prior zodiac year
     const zodiacYear = (cny && monthDay < cny) ? calYear - 1 : calYear;
-    const idx = ((zodiacYear - 2008) % 12 + 12) % 12;
-    return ZODIAC_ANIMALS[idx];
+    return ((zodiacYear - 2008) % 12 + 12) % 12;
+}
+
+function chineseZodiac(isoDate: string) {
+    return ZODIAC_ANIMALS[chineseZodiacIndex(isoDate)];
 }
 
 type CoinInfo = {
@@ -127,6 +131,19 @@ export default function NumerologyPage() {
                 <p className="text-sm text-zinc-400 dark:text-zinc-500 mt-1">
                     Inception dates &amp; Chinese zodiac for the top coins
                 </p>
+            </div>
+
+            {/* Zodiac Wheel */}
+            <div className="mb-10 rounded-xl border border-zinc-800 bg-zinc-950 p-8 flex flex-col items-center">
+                <h2 className="text-sm font-medium text-zinc-400 mb-6 tracking-wide uppercase">
+                    Zodiac Wheel — click a sign to see year outlook · hover for dates
+                </h2>
+                <ZodiacWheel
+                    coins={COINS.map<CoinEntry>((coin) => ({
+                        symbol: coin.symbol,
+                        zodiacIndex: chineseZodiacIndex(coin.inceptionDate),
+                    }))}
+                />
             </div>
 
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black overflow-hidden">

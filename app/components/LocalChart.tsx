@@ -154,7 +154,7 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                         </span>
                         {last && (
                             <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
-                                latest: {new Date(last.T).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                                latest: {new Date(last.t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                             </span>
                         )}
                     </div>

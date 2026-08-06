@@ -25,7 +25,7 @@ async function backfillAsset(asset: string): Promise<number> {
             const pageEnd = Math.min(pageStart + PAGE_MS, now);
             const candles = await getCandles(asset, "1d", pageStart, pageEnd);
             if (candles.length === 0) break;
-            for (const c of candles) {
+            for (const c of candles.filter((c) => c.T < now)) {
                 await prisma.dailyCandle.upsert({
                     where: { asset_openTime: { asset, openTime: new Date(c.t) } },
                     update: { open: parseFloat(c.o), high: parseFloat(c.h), low: parseFloat(c.l), close: parseFloat(c.c), volume: parseFloat(c.v), trades: c.n },

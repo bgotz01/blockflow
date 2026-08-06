@@ -227,7 +227,7 @@ export default function VolatilityChart({ symbol, isDark, timeScaleRef, height =
                 <div className="flex-1 flex flex-col items-center">
                     <span className="text-sm font-medium text-black dark:text-white">Volatility</span>
                     <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
-                        latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>
                 </div>
                 <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">

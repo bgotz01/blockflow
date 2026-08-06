@@ -228,7 +228,7 @@ export default function RatioChart({ baseSymbol, quoteSymbol }: Props) {
                     <span className="text-sm font-medium text-black dark:text-white">{baseSymbol}/{quoteSymbol} Ratio</span>
                     {latestDate && (
                         <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
-                            latest: {latestDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            latest: {latestDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                         </span>
                     )}
                 </div>

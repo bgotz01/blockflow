@@ -138,7 +138,7 @@ export default function FundingChart({ symbol, isDark, visibleRange, height = 20
                     Funding Rate
                     {rows.length > 0 && (
                         <span className="text-zinc-400 dark:text-zinc-500 font-normal">
-                            · latest: {new Date(rows[rows.length - 1].time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            · latest: {new Date(rows[rows.length - 1].time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                         </span>
                     )}
                 </button>
