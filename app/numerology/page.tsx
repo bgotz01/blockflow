@@ -1,6 +1,10 @@
 "use client";
 
-import ZodiacWheel, { CoinEntry } from "../components/ZodiacWheel";
+import dynamic from "next/dynamic";
+import { CoinEntry } from "../components/ZodiacWheel";
+import ZodiacYearReturns, { CoinDef } from "../components/ZodiacYearReturns";
+
+const ZodiacWheel = dynamic(() => import("../components/ZodiacWheel"), { ssr: false });
 
 // Chinese zodiac cycles on a 12-year repeating pattern.
 // Year % 12 maps to an animal index (offset calibrated to 2008 = Rat).
@@ -134,14 +138,25 @@ export default function NumerologyPage() {
             </div>
 
             {/* Zodiac Wheel */}
-            <div className="mb-10 rounded-xl border border-zinc-800 bg-zinc-950 p-8 flex flex-col items-center">
-                <h2 className="text-sm font-medium text-zinc-400 mb-6 tracking-wide uppercase">
+            <div className="mb-10 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-8 flex flex-col items-center">
+                <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide uppercase">
                     Zodiac Wheel — click a sign to see year outlook · hover for dates
                 </h2>
                 <ZodiacWheel
                     coins={COINS.map<CoinEntry>((coin) => ({
                         symbol: coin.symbol,
                         zodiacIndex: chineseZodiacIndex(coin.inceptionDate),
+                    }))}
+                />
+            </div>
+
+            {/* Year Returns */}
+            <div className="mb-10">
+                <ZodiacYearReturns
+                    coins={COINS.map<CoinDef>((c) => ({
+                        symbol: c.symbol,
+                        name: c.name,
+                        inceptionDate: c.inceptionDate,
                     }))}
                 />
             </div>

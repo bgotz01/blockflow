@@ -32,13 +32,20 @@ export default function ChartPage() {
     const router = useRouter();
     const { theme } = useTheme();
 
-    const [tickerInput, setTickerInput] = useState(coin.toUpperCase());
+    const [coins, setCoins] = useState<string[]>([]);
     const [candles, setCandles] = useState<Candle[]>([]);
     const [interval, setInterval] = useState<Interval>("1h");
     const [activeRange, setActiveRange] = useState<string | null>(null);
     const [startTime, setStartTime] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        fetch("/api/db/assets")
+            .then((r) => r.json())
+            .then((data: string[]) => setCoins(data))
+            .catch(() => { });
+    }, []);
 
     const fetchCandles = useCallback(async (ivl: Interval, start: number | null) => {
         setLoading(true);
@@ -59,9 +66,8 @@ export default function ChartPage() {
 
     useEffect(() => { fetchCandles(interval, startTime); }, [fetchCandles, interval, startTime]);
 
-    const handleTickerSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        const val = tickerInput.trim().toUpperCase();
+    const handleCoinChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const val = e.target.value;
         if (val && val !== coin.toUpperCase()) router.push(`/chart/${val}`);
     };
 
@@ -100,14 +106,18 @@ export default function ChartPage() {
                     <h1 className="text-xl font-semibold text-black dark:text-white tracking-tight">
                         {coin}-PERP
                     </h1>
-                    <form onSubmit={handleTickerSubmit} className="flex items-center gap-1">
-                        <input
-                            value={tickerInput}
-                            onChange={(e) => setTickerInput(e.target.value.toUpperCase())}
-                            className="px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 w-24"
-                        />
-                        <button type="submit" className="px-2.5 py-1 rounded text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors">Go</button>
-                    </form>
+                    <select
+                        value={coin.toUpperCase()}
+                        onChange={handleCoinChange}
+                        className="px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-black text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500"
+                    >
+                        {coins.length === 0 && (
+                            <option value={coin.toUpperCase()}>{coin.toUpperCase()}</option>
+                        )}
+                        {coins.map((c) => (
+                            <option key={c} value={c}>{c}</option>
+                        ))}
+                    </select>
                     {last && (
                         <span className="text-lg font-mono text-zinc-700 dark:text-zinc-300">
                             ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
