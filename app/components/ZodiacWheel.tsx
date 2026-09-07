@@ -63,10 +63,10 @@ function rateYear(signIndex: number, yearAnimalIndex: number): YearRating {
 }
 
 const YEAR_RATING_STYLES: Record<YearRating, { bar: string; label: string; text: string }> = {
-    good: { bar: "bg-green-500", label: "Good", text: "text-green-400" },
-    neutral: { bar: "bg-zinc-600", label: "Neutral", text: "text-zinc-400" },
-    cautious: { bar: "bg-amber-500", label: "Cautious", text: "text-amber-400" },
-    difficult: { bar: "bg-red-500", label: "Difficult", text: "text-red-400" },
+    good: { bar: "bg-[var(--up)]", label: "Good", text: "text-[var(--up)]" },
+    neutral: { bar: "bg-[var(--fg-dim)]", label: "Neutral", text: "text-[var(--fg-dim)]" },
+    cautious: { bar: "bg-[var(--gold)]", label: "Cautious", text: "text-[var(--gold)]" },
+    difficult: { bar: "bg-[var(--down)]", label: "Difficult", text: "text-[var(--down)]" },
 };
 
 type MatchLevel = "selected" | "best" | "good" | "conflict" | "neutral" | "none";
@@ -81,13 +81,15 @@ function getMatchLevel(selected: number | null, index: number): MatchLevel {
     return "neutral";
 }
 
+/* The wheel is inline SVG, so it can read the theme tokens directly and
+   follows light/dark without a second palette. */
 const SLICE_COLORS: Record<MatchLevel, { fill: string; stroke: string; text: string }> = {
-    selected: { fill: "#f59e0b", stroke: "#d97706", text: "#fff" },
-    best: { fill: "#22c55e", stroke: "#16a34a", text: "#fff" },
-    good: { fill: "#3b82f6", stroke: "#2563eb", text: "#fff" },
-    conflict: { fill: "#ef4444", stroke: "#dc2626", text: "#fff" },
-    neutral: { fill: "#27272a", stroke: "#3f3f46", text: "#71717a" },
-    none: { fill: "#18181b", stroke: "#3f3f46", text: "#d4d4d8" },
+    selected: { fill: "var(--gold)", stroke: "var(--gold-bright)", text: "var(--bg)" },
+    best: { fill: "var(--up)", stroke: "var(--up)", text: "var(--bg)" },
+    good: { fill: "var(--blue-bright)", stroke: "var(--blue-bright)", text: "var(--bg)" },
+    conflict: { fill: "var(--down)", stroke: "var(--down)", text: "var(--bg)" },
+    neutral: { fill: "var(--bg-raised)", stroke: "var(--border)", text: "var(--fg-dim)" },
+    none: { fill: "var(--bg-inset)", stroke: "var(--border)", text: "var(--fg-muted)" },
 };
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
@@ -150,7 +152,7 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                 className="select-none"
                 onMouseLeave={() => setTooltip(null)}
             >
-                <circle cx={CX} cy={CY} r={OUTER_R + 6} fill="none" stroke="#3f3f46" strokeWidth="1" />
+                <circle cx={CX} cy={CY} r={OUTER_R + 6} fill="none" stroke="var(--gold-dim)" strokeWidth="1" opacity="0.6" />
 
                 {ANIMALS.map((animal) => {
                     const startAngle = animal.index * SLICE_DEG;
@@ -233,12 +235,12 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                                 const dotPos = polarToCartesian(CX, CY, DOT_R, dotAngle);
                                 return (
                                     <g key={coin.symbol}>
-                                        <circle cx={dotPos.x} cy={dotPos.y} r={7} fill="#09090b" stroke={colors.stroke} strokeWidth="1" />
+                                        <circle cx={dotPos.x} cy={dotPos.y} r={7} fill="var(--bg-inset)" stroke={colors.stroke} strokeWidth="1" />
                                         <text
                                             x={dotPos.x} y={dotPos.y}
                                             textAnchor="middle" dominantBaseline="middle"
                                             fontSize="5" fontFamily="sans-serif" fontWeight="bold"
-                                            fill={level === "neutral" ? "#52525b" : "#e4e4e7"}
+                                            fill={level === "neutral" ? "var(--fg-dim)" : "var(--fg)"}
                                         >
                                             {coin.symbol}
                                         </text>
@@ -250,20 +252,20 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                 })}
 
                 {/* Inner hub */}
-                <circle cx={CX} cy={CY} r={INNER_R} fill="#09090b" stroke="#3f3f46" strokeWidth="1.5" />
+                <circle cx={CX} cy={CY} r={INNER_R} fill="var(--bg-inset)" stroke="var(--gold-dim)" strokeWidth="1.5" />
                 {selectedAnimal ? (
                     <>
                         <text x={CX} y={CY - 12} textAnchor="middle" fontSize="32" dominantBaseline="middle">
                             {selectedAnimal.emoji}
                         </text>
                         <text x={CX} y={CY + 22} textAnchor="middle" dominantBaseline="middle"
-                            fontSize="10" fill="#a1a1aa" fontFamily="sans-serif" letterSpacing="1">
+                            fontSize="10" fill="var(--gold)" fontFamily="var(--font-display)" letterSpacing="2">
                             {selectedAnimal.name.toUpperCase()}
                         </text>
                     </>
                 ) : (
                     <text x={CX} y={CY} textAnchor="middle" dominantBaseline="middle"
-                        fontSize="10" fill="#52525b" fontFamily="sans-serif" letterSpacing="0.5">
+                        fontSize="10" fill="var(--fg-dim)" fontFamily="var(--font-mono)" letterSpacing="0.5">
                         SELECT
                     </text>
                 )}
@@ -272,15 +274,15 @@ export default function ZodiacWheel({ coins = [] }: Props) {
             {/* Hover tooltip */}
             {tooltip && (
                 <div
-                    className="pointer-events-none absolute z-10 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs shadow-xl"
+                    className="pointer-events-none absolute z-10 panel px-3 py-2 text-xs shadow-xl"
                     style={{ left: tooltip.x + 14, top: tooltip.y - 10, transform: "translateY(-50%)", whiteSpace: "nowrap" }}
                 >
-                    <p className="font-semibold text-zinc-100 mb-0.5">
+                    <p className="font-semibold text-[var(--fg)] mb-0.5">
                         {ANIMALS[tooltip.animalIndex].emoji} Year of the {ANIMALS[tooltip.animalIndex].name}
                     </p>
-                    <p className="text-zinc-400">{YEAR_CYCLE[tooltip.animalIndex].dates}</p>
+                    <p className="text-[var(--fg-dim)]">{YEAR_CYCLE[tooltip.animalIndex].dates}</p>
                     {(coinsBySign[tooltip.animalIndex] ?? []).length > 0 && (
-                        <p className="text-zinc-500 mt-1">
+                        <p className="text-[var(--fg-dim)] mt-1">
                             Coins: {(coinsBySign[tooltip.animalIndex] ?? []).map((c) => c.symbol).join(", ")}
                         </p>
                     )}
@@ -288,7 +290,7 @@ export default function ZodiacWheel({ coins = [] }: Props) {
             )}
 
             {/* Legend */}
-            <div className="flex flex-wrap justify-center gap-4 text-xs text-zinc-400">
+            <div className="flex flex-wrap justify-center gap-4 text-xs text-[var(--fg-dim)]">
                 {([
                     { level: "selected", label: "Selected" },
                     { level: "best", label: "Best match" },
@@ -304,8 +306,8 @@ export default function ZodiacWheel({ coins = [] }: Props) {
 
             {/* Year-by-year outlook — shown when a sign is selected */}
             {selectedAnimal && selected !== null && (
-                <div className="w-full max-w-2xl rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-sm">
-                    <p className="text-zinc-200 font-medium mb-4">
+                <div className="w-full max-w-2xl rounded-md border border-[var(--border-dim)] bg-[var(--bg)] p-5 text-sm">
+                    <p className="text-[var(--fg)] font-medium mb-4">
                         {selectedAnimal.emoji} {selectedAnimal.name} — year outlook 2020–2031
                     </p>
 
@@ -322,7 +324,7 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                                 <div
                                     key={yr.year}
                                     style={{ gridColumn: col, gridRow: row }}
-                                    className={`flex items-center gap-3 rounded-lg px-3 py-2 ${isNow ? "ring-1 ring-zinc-500 bg-zinc-900" : "bg-zinc-900/40"
+                                    className={`flex items-center gap-3 rounded-md px-3 py-2 ${isNow ? "ring-1 ring-[var(--gold)] bg-[var(--bg-surface)]" : "bg-[var(--bg-surface)]"
                                         }`}
                                 >
                                     {/* Color bar */}
@@ -332,16 +334,16 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                                     <div className="flex items-center gap-2 min-w-[90px]">
                                         <span className="text-base">{animal.emoji}</span>
                                         <div>
-                                            <span className="font-medium text-zinc-200">{yr.year}</span>
+                                            <span className="font-medium text-[var(--fg)]">{yr.year}</span>
                                             {isNow && (
-                                                <span className="ml-1.5 text-[9px] uppercase tracking-wider text-zinc-500 font-medium">now</span>
+                                                <span className="ml-1.5 text-[9px] uppercase tracking-wider text-[var(--fg-dim)] font-medium">now</span>
                                             )}
-                                            <p className="text-[10px] text-zinc-500">{animal.name}</p>
+                                            <p className="text-[10px] text-[var(--fg-dim)]">{animal.name}</p>
                                         </div>
                                     </div>
 
                                     {/* Date range */}
-                                    <p className="text-[10px] text-zinc-600 flex-1">{yr.dates}</p>
+                                    <p className="text-[10px] text-[var(--fg-muted)] flex-1">{yr.dates}</p>
 
                                     {/* Rating badge */}
                                     <span className={`text-[10px] font-semibold uppercase tracking-wider ${styles.text}`}>
@@ -353,7 +355,7 @@ export default function ZodiacWheel({ coins = [] }: Props) {
                     </div>
 
                     {/* Rating legend */}
-                    <div className="flex flex-wrap gap-4 mt-4 pt-3 border-t border-zinc-800 text-[11px] text-zinc-500">
+                    <div className="flex flex-wrap gap-4 mt-4 pt-3 border-t border-[var(--border-dim)] text-[11px] text-[var(--fg-dim)]">
                         {(Object.entries(YEAR_RATING_STYLES) as [YearRating, typeof YEAR_RATING_STYLES[YearRating]][]).map(
                             ([key, s]) => (
                                 <div key={key} className="flex items-center gap-1.5">

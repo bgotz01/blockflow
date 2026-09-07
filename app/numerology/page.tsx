@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { CoinEntry } from "../components/ZodiacWheel";
 import ZodiacYearReturns, { CoinDef } from "../components/ZodiacYearReturns";
+import PageHeader from "../components/PageHeader";
 
 const ZodiacWheel = dynamic(() => import("../components/ZodiacWheel"), { ssr: false });
 
@@ -128,19 +129,16 @@ function formatDate(iso: string) {
 export default function NumerologyPage() {
     return (
         <div className="p-8">
-            <div className="mb-8">
-                <h1 className="text-xl font-semibold text-black dark:text-white tracking-tight">
-                    Numerology
-                </h1>
-                <p className="text-sm text-zinc-400 dark:text-zinc-500 mt-1">
-                    Inception dates &amp; Chinese zodiac for the top coins
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="Sexagenary Cycle"
+                title="Numerology"
+                subtitle="Inception dates & Chinese zodiac for the top coins"
+            />
 
             {/* Zodiac Wheel */}
-            <div className="mb-10 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-8 flex flex-col items-center">
-                <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide uppercase">
-                    Zodiac Wheel — click a sign to see year outlook · hover for dates
+            <div className="mb-10 panel bg-[var(--bg-subtle)] p-8 flex flex-col items-center">
+                <h2 className="ruling-line w-full mb-7">
+                    Zodiac Wheel — click a sign · hover for dates
                 </h2>
                 <ZodiacWheel
                     coins={COINS.map<CoinEntry>((coin) => ({
@@ -161,15 +159,15 @@ export default function NumerologyPage() {
                 />
             </div>
 
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black overflow-hidden">
+            <div className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-zinc-100 dark:border-zinc-800">
+                            <tr className="border-b border-[var(--border-dim)]">
                                 {["Coin", "Inception Date", "Event", "Year", "Chinese Zodiac"].map((h) => (
                                     <th
                                         key={h}
-                                        className="text-left px-6 py-3 text-xs font-medium text-zinc-400 dark:text-zinc-500 whitespace-nowrap"
+                                        className="text-left px-6 py-3 text-xs font-medium text-[var(--fg-dim)] whitespace-nowrap"
                                     >
                                         {h}
                                     </th>
@@ -183,31 +181,31 @@ export default function NumerologyPage() {
                                 return (
                                     <tr
                                         key={coin.symbol}
-                                        className="border-b border-zinc-50 dark:border-zinc-900 last:border-0"
+                                        className="border-b border-[var(--border-dim)] last:border-0"
                                     >
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-medium text-black dark:text-white">
+                                                <span className="font-medium text-[var(--fg)]">
                                                     {coin.symbol}
                                                 </span>
-                                                <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                                                <span className="text-xs text-[var(--fg-dim)]">
                                                     {coin.name}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                                        <td className="px-6 py-4 font-mono text-[var(--fg)] whitespace-nowrap">
                                             {formatDate(coin.inceptionDate)}
                                         </td>
-                                        <td className="px-6 py-4 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                                        <td className="px-6 py-4 text-[var(--fg-muted)] whitespace-nowrap">
                                             {coin.inceptionNote}
                                         </td>
-                                        <td className="px-6 py-4 font-mono text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                                        <td className="px-6 py-4 font-mono text-[var(--fg-muted)] whitespace-nowrap">
                                             {year}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className="flex items-center gap-2">
                                                 <span className="text-xl">{zodiac.emoji}</span>
-                                                <span className="text-zinc-700 dark:text-zinc-300">
+                                                <span className="text-[var(--fg)]">
                                                     {zodiac.name}
                                                 </span>
                                             </span>

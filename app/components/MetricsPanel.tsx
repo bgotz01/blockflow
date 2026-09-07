@@ -96,35 +96,35 @@ export default function MetricsPanel({ symbol }: Props) {
     const trendScore = getTrendScore(latest, period);
 
     return (
-        <div className="mb-6 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
-            <div className="flex items-center divide-x divide-zinc-100 dark:divide-zinc-800">
+        <div className="mb-6 panel overflow-hidden">
+            <div className="flex items-center divide-x divide-[var(--border-dim)]">
                 {/* Individual metrics */}
                 {METRICS.map((m) => {
                     const raw = latest[m.pctKey(period)];
                     const val = raw !== null ? parseFloat(raw as string) : null;
                     return (
                         <div key={m.label} className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 min-w-0">
-                            <span className="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">{m.label}</span>
+                            <span className="text-[10px] text-[var(--fg-dim)] truncate">{m.label}</span>
                             {val !== null ? (
                                 <span className="text-xs font-semibold tabular-nums" style={{ color: m.color(val) }}>
                                     {Math.round(val)}%
                                 </span>
                             ) : (
-                                <span className="text-xs font-semibold text-zinc-300 dark:text-zinc-600">—</span>
+                                <span className="text-xs font-semibold text-[var(--fg-dim)]">—</span>
                             )}
                         </div>
                     );
                 })}
 
                 {/* Trend Score */}
-                <div className="flex items-center justify-center gap-1.5 px-2 py-1.5 shrink-0 bg-zinc-50 dark:bg-zinc-800/50">
-                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500">Trend Score</span>
+                <div className="flex items-center justify-center gap-1.5 px-2 py-1.5 shrink-0 bg-[var(--bg-subtle)]">
+                    <span className="text-[10px] text-[var(--fg-dim)]">Trend Score</span>
                     {trendScore !== null ? (
                         <span className="text-xs font-semibold tabular-nums" style={{ color: heatColor(trendScore) }}>
                             {Math.round(trendScore)}%
                         </span>
                     ) : (
-                        <span className="text-xs font-semibold text-zinc-300 dark:text-zinc-600">—</span>
+                        <span className="text-xs font-semibold text-[var(--fg-dim)]">—</span>
                     )}
                 </div>
 
@@ -135,8 +135,8 @@ export default function MetricsPanel({ symbol }: Props) {
                             key={p}
                             onClick={() => setPeriod(p)}
                             className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${period === p
-                                ? "bg-black text-white dark:bg-white dark:text-black"
-                                : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                ? "is-on"
+                                : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                 }`}
                         >
                             {p}D

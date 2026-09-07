@@ -6,12 +6,12 @@ import CandleChart, { type MAPoint, type MAVisibility, type ChartTimeScaleRef } 
 import { useTheme } from "../providers";
 import type { Candle } from "../lib/hyperliquid";
 import FundingChart from "./FundingChart";
+import { MA_COLORS } from "../lib/chartTheme";
 
 type Timeframe = "1h" | "1d";
 const DAY = 86_400_000;
 export const MA_SYMBOLS = ["BTC", "ETH", "SOL", "XRP"];
-export const MA_COLORS = { ma50: "#f59e0b", ma200: "#3b82f6", ma500: "#a855f7" };
-
+export { MA_COLORS };
 export const RANGES = [
     { label: "1W", days: 7 },
     { label: "1M", days: 30 },
@@ -132,16 +132,16 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
     return (
         <div>
             {/* Chart card */}
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="rounded-md border border-border bg-card overflow-hidden">
                 {/* Row 1: timeframe toggle (left) + title center + range presets (right) */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 gap-2">
-                    <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-dim)] gap-2">
+                    <div className="segmented">
                         {(["1h", "1d"] as Timeframe[]).map((tf) => (
                             <button key={tf} onClick={() => setTimeframe(tf)}
-                                className={`px-4 py-1.5 rounded text-sm font-semibold transition-colors
+                                className={`segmented-item
                                     ${timeframe === tf
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {tf}
@@ -149,22 +149,22 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                         ))}
                     </div>
                     <div className="flex-1 flex flex-col items-center">
-                        <span className="text-sm font-medium text-black dark:text-white">
+                        <span className="text-sm font-medium text-[var(--fg)]">
                             {symbol.toUpperCase()}-PERP
                         </span>
                         {last && (
-                            <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                            <span className="text-xs italic text-[var(--fg-dim)]">
                                 latest: {new Date(last.t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                             </span>
                         )}
                     </div>
-                    <div className="flex items-center gap-1 flex-wrap justify-end">
+                    <div className="segmented flex-wrap justify-end">
                         {RANGES.map((r) => (
                             <button key={r.label} onClick={() => handleRange(r)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors
+                                className={`segmented-item
                                     ${activeRange === r.label
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {r.label}
@@ -174,19 +174,19 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                 </div>
 
                 {/* Row 2: MA toggles (left) + custom date range (right) */}
-                <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-100 dark:border-zinc-800">
+                <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--border-dim)]">
                     <div className="flex items-center gap-2">
                         {showMAToggles && (
                             <>
-                                <span className="text-xs text-zinc-400 dark:text-zinc-500">MA</span>
+                                <span className="text-xs text-[var(--fg-dim)]">MA</span>
                                 {(["ma50", "ma200", "ma500"] as (keyof MAVisibility)[]).map((key) => (
                                     <button
                                         key={key}
                                         onClick={() => toggleMA(key)}
-                                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors border
+                                        className={`flex items-center gap-1.5 segmented-item border
                                             ${maVisibility[key]
-                                                ? "border-transparent text-white"
-                                                : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                                ? "border-transparent text-[var(--fg)]"
+                                                : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                             }`}
                                         style={maVisibility[key] ? { backgroundColor: MA_COLORS[key] } : {}}
                                     >
@@ -199,31 +199,31 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                         {MA_SYMBOLS.includes(symbol.toUpperCase()) && (
                             <Link
                                 href={`/pressure/${symbol.toUpperCase()}`}
-                                className="text-xs text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white border border-zinc-200 dark:border-zinc-700 rounded px-2 py-0.5 transition-colors"
+                                className="text-xs text-[var(--fg-dim)] hover:text-[var(--fg)] border border-[var(--border)] rounded px-2 py-0.5 transition-colors"
                             >
                                 Trend Pressure ↗
                             </Link>
                         )}
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-zinc-400 dark:text-zinc-500">Custom</span>
+                        <span className="text-xs text-[var(--fg-dim)]">Custom</span>
                         <input
                             type="date"
                             value={customFrom}
                             onChange={(e) => setCustomFrom(e.target.value)}
-                            className="px-2 py-1 rounded text-xs border border-zinc-200 dark:border-zinc-700 bg-transparent text-zinc-600 dark:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500"
+                            className="px-2 py-1 rounded text-xs border border-[var(--border)] bg-transparent text-[var(--fg-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)]"
                         />
-                        <span className="text-xs text-zinc-400 dark:text-zinc-500">→</span>
+                        <span className="text-xs text-[var(--fg-dim)]">→</span>
                         <input
                             type="date"
                             value={customTo}
                             onChange={(e) => setCustomTo(e.target.value)}
-                            className="px-2 py-1 rounded text-xs border border-zinc-200 dark:border-zinc-700 bg-transparent text-zinc-600 dark:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500"
+                            className="px-2 py-1 rounded text-xs border border-[var(--border)] bg-transparent text-[var(--fg-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)]"
                         />
                         <button
                             onClick={handleCustomRange}
                             disabled={!customFrom}
-                            className="px-2.5 py-1 rounded text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         >
                             Go
                         </button>
@@ -235,13 +235,13 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                     {loading ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
                             <div className="flex flex-col items-center gap-3">
-                                <div className="w-6 h-6 border-2 border-zinc-200 dark:border-zinc-700 border-t-black dark:border-t-white rounded-full animate-spin" />
-                                <span className="text-xs text-zinc-400 dark:text-zinc-500">Loading from DB...</span>
+                                <div className="w-6 h-6 border-2 border-[var(--border)] border-t-[var(--gold)] rounded-full animate-spin" />
+                                <span className="text-xs text-[var(--fg-dim)]">Loading from DB...</span>
                             </div>
                         </div>
                     ) : error ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
-                            <p className="text-sm text-red-500">{error}</p>
+                            <p className="text-sm text-[var(--down)]">{error}</p>
                         </div>
                     ) : (
                         <CandleChart

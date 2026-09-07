@@ -12,14 +12,10 @@ const ThemeContext = createContext<{
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [theme, setTheme] = useState<Theme>("dark");
 
+    // The inline script in layout.tsx has already put the right class on <html>
+    // before paint; this only syncs React state to whatever it decided.
     useEffect(() => {
-        const stored = localStorage.getItem("bf-theme") as Theme | null;
-        const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        const initial = stored ?? preferred;
-        setTheme(initial);
-        document.documentElement.classList.toggle("dark", initial === "dark");
+        setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
     }, []);
 
     const toggle = () => {

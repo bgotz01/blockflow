@@ -13,8 +13,9 @@ import {
     type Time,
 } from "lightweight-charts";
 import type { MAPoint } from "./CandleChart";
+import { chartTheme, MA_COLORS, DOWN } from "../lib/chartTheme";
 
-const VOL_COLORS = { vol50: "#f59e0b", vol200: "#3b82f6", vol500: "#a855f7" };
+const VOL_COLORS = { vol50: MA_COLORS.ma50, vol200: MA_COLORS.ma200, vol500: MA_COLORS.ma500 };
 type VolKey = "vol50" | "vol200" | "vol500";
 const PRESETS = ["2Y", "5Y", "10Y", "All"] as const;
 type Preset = typeof PRESETS[number];
@@ -68,9 +69,10 @@ function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleR
 
     useEffect(() => {
         if (!containerRef.current) return;
-        const bg = isDark ? "#1c1c1c" : "#ffffff";
-        const text = isDark ? "#9ca3af" : "#64748b";
-        const border = isDark ? "#374151" : "#e2e8f0";
+        const t = chartTheme(isDark);
+        const bg = t.bg;
+        const text = t.text;
+        const border = t.border;
 
         const isPct = modeRef.current === "percentile";
         const fmt = isPct ? (v: number) => `${Math.round(v)}%` : (v: number) => `${v.toFixed(1)}%`;
@@ -93,9 +95,9 @@ function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleR
         const refOpts = { lineWidth: 1 as const, lineStyle: 2 as const, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange };
 
         if (isPct) {
-            lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-            hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-            baselineRef.current = chart.addSeries(LineSeries, { ...refOpts, color: "#ef4444" });
+            lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+            hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+            baselineRef.current = chart.addSeries(LineSeries, { ...refOpts, color: DOWN });
             floorRef.current = chart.addSeries(LineSeries, { lineWidth: 1, color: "transparent", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange });
             ceilRef.current = chart.addSeries(LineSeries, { lineWidth: 1, color: "transparent", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange });
         }
@@ -214,36 +216,36 @@ export default function VolatilityChart({ symbol, isDark, timeScaleRef, height =
     if (maData.length === 0) return null;
 
     return (
-        <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
-            <div className="flex items-center px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+        <div className="mt-6 rounded-md border border-border bg-card overflow-hidden">
+            <div className="flex items-center px-4 py-3 border-b border-[var(--border-dim)]">
+                <div className="segmented">
                     {(["actual", "percentile"] as Mode[]).map((m) => (
                         <button key={m} onClick={() => setMode(m)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors capitalize ${mode === m ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${mode === m ? "is-on" : ""}`}>
                             {m}
                         </button>
                     ))}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-black dark:text-white">Volatility</span>
-                    <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                    <span className="text-sm font-medium text-[var(--fg)]">Volatility</span>
+                    <span className="text-xs italic text-[var(--fg-dim)]">
                         latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>
                 </div>
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="segmented">
                     {PRESETS.map((pr) => (
                         <button key={pr} onClick={() => setPreset(pr)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${preset === pr ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${preset === pr ? "is-on" : ""}`}>
                             {pr}
                         </button>
                     ))}
                 </div>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-zinc-100 dark:border-zinc-800">
-                <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-dim)]">
+                <div className="segmented ml-auto">
                     {(["vol50", "vol200", "vol500"] as VolKey[]).map((key) => (
                         <button key={key} onClick={() => toggle(key)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${visibility[key] ? "text-white border-transparent" : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}
+                            className={`segmented-item border ${visibility[key] ? "text-[var(--fg)] border-transparent" : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
                             style={visibility[key] ? { backgroundColor: VOL_COLORS[key] } : {}}>
                             {key.replace("vol", "")}D
                         </button>

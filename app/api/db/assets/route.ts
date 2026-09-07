@@ -1,7 +1,9 @@
 import { prisma } from "@/app/lib/prisma";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+    const grouped = req.nextUrl.searchParams.get("grouped") === "true";
+
     const [cryptoRows, macroRows] = await Promise.all([
         prisma.dailyCandle.findMany({
             distinct: ["asset"],
@@ -14,9 +16,14 @@ export async function GET() {
             orderBy: { symbol: "asc" },
         }),
     ]);
-    const assets = [
-        ...cryptoRows.map((r) => r.asset),
-        ...macroRows.map((r) => r.symbol),
-    ].sort();
-    return NextResponse.json(assets);
+
+    const crypto = cryptoRows.map((r) => r.asset).sort();
+    const macro = macroRows.map((r) => r.symbol).sort();
+
+    if (grouped) {
+        return NextResponse.json({ crypto, macro });
+    }
+
+    // Default: flat list (preserves existing callers)
+    return NextResponse.json([...crypto, ...macro].sort());
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useTheme } from "../providers";
 import CandleChart from "../components/CandleChart";
 import type { Candle, Interval } from "../lib/hyperliquid";
+import PageHeader from "../components/PageHeader";
 
 const COIN = "xyz:XYZ100";
 const LABEL = "NASDAQ 100";
@@ -73,49 +74,49 @@ export default function MarketsPage() {
 
     return (
         <div className="p-8">
-            <div className="flex items-center gap-3 mb-6 flex-wrap">
-                <h1 className="text-xl font-semibold text-black dark:text-white tracking-tight">
-                    {LABEL}
-                </h1>
-                <span className="text-xs text-zinc-400 dark:text-zinc-500 font-mono">
-                    {COIN}
-                </span>
-                {last && (
-                    <span className="text-lg font-mono text-zinc-700 dark:text-zinc-300">
-                        ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                    </span>
-                )}
-                {change !== null && (
-                    <span className={`text-sm font-mono ${change >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                        {change >= 0 ? "+" : ""}{change.toFixed(2)}%
-                    </span>
-                )}
-            </div>
+            <PageHeader
+                eyebrow={COIN}
+                title={LABEL}
+                right={
+                    <>
+                        {last && (
+                            <span className="stat-value">
+                                ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            </span>
+                        )}
+                        {change !== null && (
+                            <span className={`mb-1 data-mono text-sm ${change >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
+                                {change >= 0 ? "+" : ""}{change.toFixed(2)}%
+                            </span>
+                        )}
+                    </>
+                }
+            />
 
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex-wrap gap-2">
-                    <div className="flex items-center gap-1">
+            <div className="panel overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-dim)] flex-wrap gap-2">
+                    <div className="segmented">
                         {INTERVALS.map((i) => (
                             <button
                                 key={i.value}
                                 onClick={() => handleInterval(i.value)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${interval === i.value && !activeRange
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                className={`segmented-item ${interval === i.value && !activeRange
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {i.label}
                             </button>
                         ))}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="segmented">
                         {RANGES.map((r) => (
                             <button
                                 key={r.label}
                                 onClick={() => handleRange(r)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${activeRange === r.label
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                className={`segmented-item ${activeRange === r.label
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {r.label}
@@ -128,13 +129,13 @@ export default function MarketsPage() {
                     {loading ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
                             <div className="flex flex-col items-center gap-3">
-                                <div className="w-6 h-6 border-2 border-zinc-200 dark:border-zinc-700 border-t-black dark:border-t-white rounded-full animate-spin" />
-                                <span className="text-xs text-zinc-400 dark:text-zinc-500">Loading candles...</span>
+                                <div className="w-6 h-6 border-2 border-[var(--border)] border-t-[var(--gold)] rounded-full animate-spin" />
+                                <span className="text-xs text-[var(--fg-dim)]">Loading candles...</span>
                             </div>
                         </div>
                     ) : error ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
-                            <p className="text-sm text-red-500">{error}</p>
+                            <p className="text-sm text-[var(--down)]">{error}</p>
                         </div>
                     ) : (
                         <CandleChart candles={candles} isDark={theme === "dark"} />

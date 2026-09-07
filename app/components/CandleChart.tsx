@@ -16,6 +16,7 @@ import {
     type Time,
 } from "lightweight-charts";
 import type { Candle } from "../lib/hyperliquid";
+import { chartTheme, MA_COLORS, UP, DOWN } from "../lib/chartTheme";
 
 export type MAPoint = { date: string; ma50: string | null; ma200: string | null; ma500: string | null; div50: string | null; div200: string | null; div500: string | null; slope50: string | null; slope200: string | null; slope500: string | null; streak50: number | null; streak200: number | null; streak500: number | null; pctDiv50: string | null; pctDiv200: string | null; pctDiv500: string | null; pctSlope50: string | null; pctSlope200: string | null; pctSlope500: string | null; pctStreak50: string | null; pctStreak200: string | null; pctStreak500: string | null; vol50: string | null; vol200: string | null; vol500: string | null; pctVol50: string | null; pctVol200: string | null; pctVol500: string | null; zScore50: string | null; zScore200: string | null; zScore500: string | null; pctZScore50: string | null; pctZScore200: string | null; pctZScore500: string | null };
 export type MAVisibility = { ma50: boolean; ma200: boolean; ma500: boolean };
@@ -39,12 +40,11 @@ type Props = {
     onRangeChange?: (from: number, to: number) => void;
 };
 
-const MA_COLORS = { ma50: "#f59e0b", ma200: "#3b82f6", ma500: "#a855f7" };
 
 function buildFundingHistogram(rows: FundingRow[]) {
     return rows.map((r) => {
         const v = parseFloat(r.fundingRate) * 100;
-        return { time: (new Date(r.time).getTime() / 1000) as Time, value: v, color: v >= 0 ? "#10b981" : "#ef4444" };
+        return { time: (new Date(r.time).getTime() / 1000) as Time, value: v, color: v >= 0 ? UP : DOWN };
     });
 }
 
@@ -53,7 +53,7 @@ function buildFundingMA(rows: FundingRow[], period = 24) {
     for (let i = period - 1; i < rows.length; i++) {
         const avg = rows.slice(i - period + 1, i + 1).reduce((s, r) => s + parseFloat(r.fundingRate), 0) / period;
         const v = avg * 100;
-        result.push({ time: (new Date(rows[i].time).getTime() / 1000) as Time, value: v, color: v >= 0 ? "#10b981" : "#ef4444" });
+        result.push({ time: (new Date(rows[i].time).getTime() / 1000) as Time, value: v, color: v >= 0 ? UP : DOWN });
     }
     return result;
 }
@@ -86,9 +86,10 @@ export default function CandleChart({ candles, isDark, maData, maVisibility, fun
     useEffect(() => {
         if (!containerRef.current) return;
 
-        const bg = isDark ? "#1c1c1c" : "#ffffff";
-        const text = isDark ? "#9ca3af" : "#64748b";
-        const border = isDark ? "#374151" : "#e2e8f0";
+        const t = chartTheme(isDark);
+        const bg = t.bg;
+        const text = t.text;
+        const border = t.border;
         const hasFunding = showFundingRef.current && (fundingDataRef.current?.length ?? 0) > 0;
 
         const chart = createChart(containerRef.current, {
@@ -104,9 +105,9 @@ export default function CandleChart({ candles, isDark, maData, maVisibility, fun
 
         // — Pane 0: candles + MAs —
         candleSeriesRef.current = chart.addSeries(CandlestickSeries, {
-            upColor: "#10b981", downColor: "#ef4444",
-            borderUpColor: "#10b981", borderDownColor: "#ef4444",
-            wickUpColor: "#10b981", wickDownColor: "#ef4444",
+            upColor: UP, downColor: DOWN,
+            borderUpColor: UP, borderDownColor: DOWN,
+            wickUpColor: UP, wickDownColor: DOWN,
         });
 
         ma50Ref.current = chart.addSeries(LineSeries, { color: MA_COLORS.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, visible: false });

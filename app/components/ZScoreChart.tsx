@@ -13,8 +13,8 @@ import {
     type Time,
 } from "lightweight-charts";
 import type { MAPoint } from "./CandleChart";
+import { chartTheme, PERIOD_COLORS, DOWN } from "../lib/chartTheme";
 
-const Z_COLORS = { "50": "#f59e0b", "200": "#3b82f6", "500": "#a855f7" };
 type Period = "50" | "200" | "500";
 const PERIODS: Period[] = ["50", "200", "500"];
 const PRESETS = ["2Y", "5Y", "10Y", "All"] as const;
@@ -67,9 +67,10 @@ function ZChart({ maData, visibility, isDark, height, preset, mode, timeScaleRef
 
     useEffect(() => {
         if (!containerRef.current) return;
-        const bg = isDark ? "#1c1c1c" : "#ffffff";
-        const text = isDark ? "#9ca3af" : "#64748b";
-        const border = isDark ? "#374151" : "#e2e8f0";
+        const t = chartTheme(isDark);
+        const bg = t.bg;
+        const text = t.text;
+        const border = t.border;
 
         const isPct = modeRef.current === "percentile";
         const fmt = isPct ? (v: number) => `${Math.round(v)}%` : (v: number) => v.toFixed(2);
@@ -93,14 +94,14 @@ function ZChart({ maData, visibility, isDark, height, preset, mode, timeScaleRef
 
         // Actual mode: red baseline at 0. Percentile mode: 25/50/75 lines + floor/ceil
         if (isPct) {
-            lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-            hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-            baselineRef.current = chart.addSeries(LineSeries, { ...refOpts, color: "#ef4444" });
+            lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+            hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+            baselineRef.current = chart.addSeries(LineSeries, { ...refOpts, color: DOWN });
             floorRef.current = chart.addSeries(LineSeries, { lineWidth: 1, color: "transparent", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange });
             ceilRef.current = chart.addSeries(LineSeries, { lineWidth: 1, color: "transparent", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange });
         } else {
             baselineRef.current = chart.addSeries(LineSeries, {
-                color: "#ef4444", lineWidth: 1, lineStyle: 2,
+                color: DOWN, lineWidth: 1, lineStyle: 2,
                 priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
                 autoscaleInfoProvider: () => null,
             });
@@ -110,7 +111,7 @@ function ZChart({ maData, visibility, isDark, height, preset, mode, timeScaleRef
         const vis = visibilityRef.current;
         for (const p of PERIODS) {
             seriesRef.current[p] = chart.addSeries(LineSeries, {
-                color: Z_COLORS[p], lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+                color: PERIOD_COLORS[p], lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
                 visible: vis[p], priceFormat: priceFmt, ...fixedRange,
             });
         }
@@ -226,37 +227,37 @@ export default function ZScoreChart({ symbol, isDark, timeScaleRef, height = 320
     if (maData.length === 0) return null;
 
     return (
-        <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
-            <div className="flex items-center px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+        <div className="mt-6 rounded-md border border-border bg-card overflow-hidden">
+            <div className="flex items-center px-4 py-3 border-b border-[var(--border-dim)]">
+                <div className="segmented">
                     {(["actual", "percentile"] as Mode[]).map((m) => (
                         <button key={m} onClick={() => setMode(m)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors capitalize ${mode === m ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${mode === m ? "is-on" : ""}`}>
                             {m}
                         </button>
                     ))}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-black dark:text-white">Z-Score</span>
-                    <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                    <span className="text-sm font-medium text-[var(--fg)]">Z-Score</span>
+                    <span className="text-xs italic text-[var(--fg-dim)]">
                         latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>
                 </div>
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="segmented">
                     {PRESETS.map((pr) => (
                         <button key={pr} onClick={() => setPreset(pr)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${preset === pr ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${preset === pr ? "is-on" : ""}`}>
                             {pr}
                         </button>
                     ))}
                 </div>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-zinc-100 dark:border-zinc-800">
-                <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-dim)]">
+                <div className="segmented ml-auto">
                     {PERIODS.map((p) => (
                         <button key={p} onClick={() => toggle(p)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${visibility[p] ? "text-white border-transparent" : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}
-                            style={visibility[p] ? { backgroundColor: Z_COLORS[p] } : {}}>
+                            className={`segmented-item border ${visibility[p] ? "text-[var(--fg)] border-transparent" : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
+                            style={visibility[p] ? { backgroundColor: PERIOD_COLORS[p] } : {}}>
                             {p}D
                         </button>
                     ))}
@@ -265,7 +266,7 @@ export default function ZScoreChart({ symbol, isDark, timeScaleRef, height = 320
             <div className="p-4">
                 <ZChart maData={maData} visibility={visibility} isDark={isDark} height={height} preset={preset} mode={mode} timeScaleRef={timeScaleRef} />
             </div>
-            <div className="px-4 pb-3 text-xs text-zinc-400 dark:text-zinc-500">
+            <div className="px-4 pb-3 text-xs text-[var(--fg-dim)]">
                 Z = (price − MA<sub>N</sub>) / σ<sub>N</sub> — deviation of price from its N-day moving average, normalized by the rolling standard deviation over the same window. Percentile mode ranks the current Z-score within its full historical distribution.
             </div>
         </div>

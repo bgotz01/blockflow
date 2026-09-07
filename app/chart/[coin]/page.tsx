@@ -91,71 +91,79 @@ export default function ChartPage() {
 
     return (
         <div className="p-8">
-            {/* Back + title */}
-            <div className="flex items-center gap-4 mb-6">
+            {/* ── Header cartouche ── */}
+            <div className="mb-6">
                 <button
                     onClick={() => router.back()}
-                    className="flex items-center gap-1.5 text-sm text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors"
+                    className="mb-3 flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase
+                               text-[var(--fg-dim)] hover:text-[var(--gold)] transition-colors"
+                    style={{ fontFamily: "var(--font-display)" }}
                 >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="15 18 9 12 15 6" />
                     </svg>
                     Back
                 </button>
-                <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-xl font-semibold text-black dark:text-white tracking-tight">
-                        {coin}-PERP
-                    </h1>
-                    <select
-                        value={coin.toUpperCase()}
-                        onChange={handleCoinChange}
-                        className="px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-black text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500"
-                    >
-                        {coins.length === 0 && (
-                            <option value={coin.toUpperCase()}>{coin.toUpperCase()}</option>
+
+                <div className="flex items-end justify-between gap-4 flex-wrap">
+                    <div className="flex items-end gap-3 flex-wrap">
+                        <div>
+                            <p className="eyebrow mb-1">Perpetual</p>
+                            <h1 className="text-2xl text-[var(--fg)]">{coin}-PERP</h1>
+                        </div>
+
+                        <select
+                            value={coin.toUpperCase()}
+                            onChange={handleCoinChange}
+                            className="mb-1 px-2 py-1 rounded-md border border-[var(--border)]
+                                       bg-[var(--bg-inset)] data-mono text-[var(--fg)]
+                                       focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
+                        >
+                            {coins.length === 0 && (
+                                <option value={coin.toUpperCase()}>{coin.toUpperCase()}</option>
+                            )}
+                            {coins.map((c) => (
+                                <option key={c} value={c}>{c}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-end gap-3 flex-wrap">
+                        {last && (
+                            <span className="stat-value">
+                                ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+                            </span>
                         )}
-                        {coins.map((c) => (
-                            <option key={c} value={c}>{c}</option>
-                        ))}
-                    </select>
-                    {last && (
-                        <span className="text-lg font-mono text-zinc-700 dark:text-zinc-300">
-                            ${parseFloat(last.c).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
-                        </span>
-                    )}
-                    {change !== null && (
-                        <span className={`text-sm font-mono ${change >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                            {change >= 0 ? "+" : ""}{change.toFixed(2)}%
-                        </span>
-                    )}
-                    {last && (
-                        <span className="text-xs text-zinc-400 dark:text-zinc-500">
-                            as of {new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC
-                        </span>
-                    )}
-                    <a
-                        href={`/tradingview/${coin}`}
-                        className="ml-2 text-xs text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors border border-zinc-200 dark:border-zinc-700 rounded px-2 py-1"
-                    >
-                        TradingView ↗
-                    </a>
+                        {change !== null && (
+                            <span className={`mb-1 data-mono text-sm ${change >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
+                                {change >= 0 ? "+" : ""}{change.toFixed(2)}%
+                            </span>
+                        )}
+                        {last && (
+                            <span className="mb-1 data-mono text-[0.65rem] text-[var(--fg-dim)]">
+                                as of {new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC
+                            </span>
+                        )}
+                    </div>
                 </div>
+
+                <div className="rule-gold mt-5" />
             </div>
 
             {/* Chart card */}
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black overflow-hidden">
+            <div className="panel overflow-hidden">
                 {/* Controls */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 flex-wrap gap-2">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-dim)] flex-wrap gap-2">
                     {/* Interval */}
-                    <div className="flex items-center gap-1">
+                    <div className="segmented">
                         {INTERVALS.map((i) => (
                             <button
                                 key={i.value}
                                 onClick={() => handleInterval(i.value)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors
+                                className={`segmented-item
                   ${interval === i.value && !activeRange
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {i.label}
@@ -164,15 +172,15 @@ export default function ChartPage() {
                     </div>
 
                     {/* Range */}
-                    <div className="flex items-center gap-1">
+                    <div className="segmented">
                         {RANGES.map((r) => (
                             <button
                                 key={r.label}
                                 onClick={() => handleRange(r)}
-                                className={`px-3 py-1 rounded text-xs font-medium transition-colors
+                                className={`segmented-item
                   ${activeRange === r.label
-                                        ? "bg-black text-white dark:bg-white dark:text-black"
-                                        : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                                        ? "is-on"
+                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                     }`}
                             >
                                 {r.label}
@@ -186,13 +194,13 @@ export default function ChartPage() {
                     {loading ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
                             <div className="flex flex-col items-center gap-3">
-                                <div className="w-6 h-6 border-2 border-zinc-200 dark:border-zinc-700 border-t-black dark:border-t-white rounded-full animate-spin" />
-                                <span className="text-xs text-zinc-400 dark:text-zinc-500">Loading candles...</span>
+                                <div className="w-6 h-6 border-2 border-[var(--border)] border-t-[var(--gold)] rounded-full animate-spin" />
+                                <span className="text-xs text-[var(--fg-dim)]">Loading candles...</span>
                             </div>
                         </div>
                     ) : error ? (
                         <div className="w-full h-[420px] flex items-center justify-center">
-                            <p className="text-sm text-red-500">{error}</p>
+                            <p className="text-sm text-[var(--down)]">{error}</p>
                         </div>
                     ) : (
                         <CandleChart candles={candles} isDark={theme === "dark"} />

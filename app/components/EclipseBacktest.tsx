@@ -207,8 +207,8 @@ function isoYearsAgo(n: number) {
 }
 
 const PILL = (active: boolean) =>
-    `px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${active ? "border-zinc-400 dark:border-zinc-500 text-zinc-700 dark:text-zinc-200"
-        : "border-zinc-200 dark:border-zinc-700 text-zinc-300 dark:text-zinc-600"
+    `px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${active ? "border-[var(--border-strong)] text-[var(--fg)]"
+        : "border-[var(--border)] text-[var(--fg-dim)]"
     }`;
 
 const TYPE_EMOJI: Record<EclipseType, string> = {
@@ -239,8 +239,8 @@ const TYPE_DESC: Record<EclipseType, string> = {
 };
 
 const KIND_COLOR: Record<EclipseKind, { card: string; dot: string }> = {
-    Solar: { card: "bg-amber-50 dark:bg-amber-950/30 border-amber-100 dark:border-amber-900/50", dot: "bg-amber-400" },
-    Lunar: { card: "bg-violet-50 dark:bg-violet-950/30 border-violet-100 dark:border-violet-900/50", dot: "bg-violet-400" },
+    Solar: { card: "bg-[var(--gold-wash)] border-[var(--gold-dim)]", dot: "bg-[var(--gold)]" },
+    Lunar: { card: "bg-[var(--blue-wash)] border-[var(--blue)]", dot: "bg-[var(--cyan)]" },
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -334,17 +334,17 @@ export default function EclipseBacktest() {
     const winKey = retWindow === "1m" ? "win1m" : retWindow === "3m" ? "win3m" : "win6m";
 
     return (
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-5">
+        <div className="panel p-6 space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 <div className="flex-1">
-                    <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 tracking-wide uppercase">
+                    <h2 className="text-sm font-semibold text-[var(--fg)] tracking-wide uppercase">
                         Eclipse Backtest · BTC
                     </h2>
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
+                    <p className="text-xs text-[var(--fg-dim)] mt-0.5">
                         {filtered.length} eclipses · {fromIso} → {toIso}
                     </p>
-                    <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-1 leading-relaxed max-w-xl">
+                    <p className="text-[10px] text-[var(--fg-dim)] mt-1 leading-relaxed max-w-xl">
                         Solar eclipses occur at New Moon; lunar eclipses at Full Moon.
                         Returns are measured from the eclipse date close price forward.
                         Total eclipses are the rarest and most dramatic — watch for elevated volatility windows.
@@ -355,7 +355,7 @@ export default function EclipseBacktest() {
                         {(["1m", "3m", "6m"] as const).map(w => (
                             <button key={w} onClick={() => setRetWindow(w)} className={PILL(retWindow === w)}>{w}</button>
                         ))}
-                        <span className="w-px h-4 bg-zinc-200 dark:bg-zinc-700 self-center" />
+                        <span className="w-px h-4 bg-[var(--bg-raised)] self-center" />
                         {(["stats", "events"] as const).map(v => (
                             <button key={v} onClick={() => setView(v)} className={`${PILL(view === v)} capitalize`}>{v}</button>
                         ))}
@@ -369,18 +369,18 @@ export default function EclipseBacktest() {
                         <div className="flex items-center gap-2 text-xs">
                             <input type="date" value={customFrom} min="2010-01-01" max={customTo}
                                 onChange={e => setCustomFrom(e.target.value)}
-                                className="rounded-lg px-2 py-1 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 focus:outline-none" />
-                            <span className="text-zinc-400">→</span>
+                                className="rounded-md px-2 py-1 border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--fg)] focus:outline-none" />
+                            <span className="text-[var(--fg-dim)]">→</span>
                             <input type="date" value={customTo} min={customFrom} max={isoToday()}
                                 onChange={e => setCustomTo(e.target.value)}
-                                className="rounded-lg px-2 py-1 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 focus:outline-none" />
+                                className="rounded-md px-2 py-1 border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--fg)] focus:outline-none" />
                         </div>
                     )}
                 </div>
             </div>
 
-            {loading && <p className="text-xs text-zinc-400 text-center py-8">Loading BTC data…</p>}
-            {error && <p className="text-xs text-red-500 text-center py-8">{error}</p>}
+            {loading && <p className="text-xs text-[var(--fg-dim)] text-center py-8">Loading BTC data…</p>}
+            {error && <p className="text-xs text-[var(--down)] text-center py-8">{error}</p>}
             {!loading && !error && view === "stats" && <StatsView groups={statGroups} avgKey={avgKey} winKey={winKey} retWindow={retWindow} filtered={filtered} />}
             {!loading && !error && view === "events" && (
                 <EventsView events={displayEvents} kindFilter={kindFilter} setKindFilter={setKindFilter} retKey={retKey} retWindow={retWindow} />
@@ -402,10 +402,10 @@ function StatsRow({ g, isOpen, indent, onToggle }: {
     return (
         <tr
             onClick={onToggle}
-            className={`border-b border-zinc-50 dark:border-zinc-900 cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/40 ${isParent ? "font-semibold bg-zinc-50/50 dark:bg-zinc-900/40" : ""}`}>
-            <td className="py-2.5 text-zinc-600 dark:text-zinc-300 whitespace-nowrap pr-4" style={{ paddingLeft: indentPx }}>
+            className={`border-b border-[var(--border-dim)] cursor-pointer hover:bg-[var(--bg-subtle)] ${isParent ? "font-semibold bg-[var(--bg-subtle)]" : ""}`}>
+            <td className="py-2.5 text-[var(--fg-muted)] whitespace-nowrap pr-4" style={{ paddingLeft: indentPx }}>
                 <span className="flex items-center gap-2">
-                    <span className="text-zinc-300 dark:text-zinc-600 text-[10px] w-3 shrink-0">
+                    <span className="text-[var(--fg-dim)] text-[10px] w-3 shrink-0">
                         {isOpen ? "▼" : "▶"}
                     </span>
                     {(() => {
@@ -416,8 +416,8 @@ function StatsRow({ g, isOpen, indent, onToggle }: {
                             <span className="group/statlabel relative cursor-default inline-block">
                                 {g.label}
                                 <span className="pointer-events-none absolute left-0 bottom-full mb-2 z-20 hidden group-hover/statlabel:block w-64">
-                                    <span className="block rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-[11px] text-zinc-600 dark:text-zinc-300 shadow-xl leading-relaxed whitespace-normal">
-                                        <span className="font-semibold text-zinc-800 dark:text-zinc-100 block mb-1">{typeKey}</span>
+                                    <span className="block panel px-3 py-2 text-[11px] text-[var(--fg-muted)] shadow-xl leading-relaxed whitespace-normal">
+                                        <span className="font-semibold text-[var(--fg)] block mb-1">{typeKey}</span>
                                         {desc}
                                     </span>
                                 </span>
@@ -426,9 +426,9 @@ function StatsRow({ g, isOpen, indent, onToggle }: {
                     })()}
                 </span>
             </td>
-            <td className="px-4 py-2.5 text-right text-zinc-400">{g.count}</td>
+            <td className="px-4 py-2.5 text-right text-[var(--fg-dim)]">{g.count}</td>
             {(["avg1m", "avg3m", "avg6m"] as const).map(k => (
-                <td key={k} className={`px-4 py-2.5 text-right font-mono ${(g[k] ?? 0) >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                <td key={k} className={`px-4 py-2.5 text-right font-mono ${(g[k] ?? 0) >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
                     {fmtPct(g[k] ?? null)}
                 </td>
             ))}
@@ -480,37 +480,37 @@ function StatsView({ groups, avgKey, winKey, retWindow, filtered }: {
                     const win = g[winKey as keyof GroupStats] as number;
                     const colors = isSolar ? KIND_COLOR.Solar : KIND_COLOR.Lunar;
                     return (
-                        <div key={g.label} className={`rounded-xl border p-4 space-y-3 ${colors.card}`}>
+                        <div key={g.label} className={`rounded-md border p-4 space-y-3 ${colors.card}`}>
                             <div className="flex items-center gap-2">
                                 <span className="text-2xl">{isSolar ? "☀️" : "🌙"}</span>
                                 <div>
-                                    <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-200">{g.label}</p>
-                                    <p className="text-[10px] text-zinc-400">{g.count} events</p>
+                                    <p className="text-sm font-semibold text-[var(--fg)]">{g.label}</p>
+                                    <p className="text-[10px] text-[var(--fg-dim)]">{g.count} events</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
                                 <div className="flex justify-between col-span-2">
-                                    <span className="text-zinc-400">Avg {retWindow}</span>
-                                    <span className={`font-semibold font-mono ${avg >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>{fmtPct(avg)}</span>
+                                    <span className="text-[var(--fg-dim)]">Avg {retWindow}</span>
+                                    <span className={`font-semibold font-mono ${avg >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>{fmtPct(avg)}</span>
                                 </div>
                                 <div className="flex justify-between col-span-2">
-                                    <span className="text-zinc-400">Median 3m</span>
-                                    <span className={`font-mono ${g.med3m >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>{fmtPct(g.med3m)}</span>
+                                    <span className="text-[var(--fg-dim)]">Median 3m</span>
+                                    <span className={`font-mono ${g.med3m >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>{fmtPct(g.med3m)}</span>
                                 </div>
                                 <div className="flex justify-between col-span-2">
-                                    <span className="text-zinc-400">Win rate</span>
-                                    <span className={`font-semibold ${win >= 55 ? "text-green-600 dark:text-green-400" : win <= 45 ? "text-red-600 dark:text-red-400" : "text-zinc-500"}`}>{win.toFixed(0)}%</span>
+                                    <span className="text-[var(--fg-dim)]">Win rate</span>
+                                    <span className={`font-semibold ${win >= 55 ? "text-[var(--up)]" : win <= 45 ? "text-[var(--down)]" : "text-[var(--fg-dim)]"}`}>{win.toFixed(0)}%</span>
                                 </div>
-                                <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 col-span-2 overflow-hidden">
-                                    <div className={`h-full rounded-full ${win >= 55 ? "bg-green-500" : win <= 45 ? "bg-red-500" : "bg-zinc-400"}`} style={{ width: `${win}%` }} />
-                                </div>
-                                <div className="flex justify-between">
-                                    <span className="text-zinc-400">Best 3m</span>
-                                    <span className="text-green-600 dark:text-green-400 font-mono">{fmtPct(g.best3m)}</span>
+                                <div className="h-1.5 rounded-full bg-[var(--bg-raised)] col-span-2 overflow-hidden">
+                                    <div className={`h-full rounded-full ${win >= 55 ? "bg-[var(--up)]" : win <= 45 ? "bg-[var(--down)]" : "bg-[var(--fg-dim)]"}`} style={{ width: `${win}%` }} />
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-zinc-400">Worst 3m</span>
-                                    <span className="text-red-600 dark:text-red-400 font-mono">{fmtPct(g.worst3m)}</span>
+                                    <span className="text-[var(--fg-dim)]">Best 3m</span>
+                                    <span className="text-[var(--up)] font-mono">{fmtPct(g.best3m)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-[var(--fg-dim)]">Worst 3m</span>
+                                    <span className="text-[var(--down)] font-mono">{fmtPct(g.worst3m)}</span>
                                 </div>
                             </div>
                         </div>
@@ -519,15 +519,15 @@ function StatsView({ groups, avgKey, winKey, retWindow, filtered }: {
             </div>
 
             {/* Breakdown table — two-level: group → subtypes → events */}
-            <div className="rounded-xl border border-zinc-100 dark:border-zinc-800 overflow-hidden">
+            <div className="rounded-md border border-[var(--border-dim)] overflow-hidden">
                 <table className="w-full text-xs">
                     <thead>
-                        <tr className="border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
-                            <th className="text-left px-4 py-2.5 text-zinc-400 font-medium">Eclipse type</th>
-                            <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">N</th>
-                            <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">Avg 1m</th>
-                            <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">Avg 3m</th>
-                            <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">Avg 6m</th>
+                        <tr className="border-b border-[var(--border-dim)] bg-[var(--bg-subtle)]">
+                            <th className="text-left px-4 py-2.5 text-[var(--fg-dim)] font-medium">Eclipse type</th>
+                            <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">N</th>
+                            <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">Avg 1m</th>
+                            <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">Avg 3m</th>
+                            <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">Avg 6m</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -540,8 +540,8 @@ function StatsView({ groups, avgKey, winKey, retWindow, filtered }: {
                                 <React.Fragment key={parent.label}>
                                     {/* Section header */}
                                     <tr>
-                                        <td colSpan={5} className="px-4 py-1 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
-                                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">{sectionLabel}</span>
+                                        <td colSpan={5} className="px-4 py-1 bg-[var(--bg-subtle)] border-b border-[var(--border-dim)]">
+                                            <span className="text-[10px] text-[var(--fg-dim)] uppercase tracking-wider font-medium">{sectionLabel}</span>
                                         </td>
                                     </tr>
                                     {/* Parent "All Solar / All Lunar" row — expands to show subtypes */}
@@ -567,14 +567,14 @@ function StatsView({ groups, avgKey, winKey, retWindow, filtered }: {
                                                 {/* Individual event rows — visible when subtype is open */}
                                                 {isSubOpen && events.map(ev => (
                                                     <tr key={`${ev.date}-${ev.type}-sub`}
-                                                        className="border-b border-zinc-50 dark:border-zinc-900 last:border-0 bg-zinc-50/40 dark:bg-zinc-900/30">
-                                                        <td className="py-1.5 text-zinc-500 dark:text-zinc-400 font-mono whitespace-nowrap" style={{ paddingLeft: "3.5rem" }}>{ev.date}</td>
-                                                        <td className="px-4 py-1.5 text-zinc-400 dark:text-zinc-500 text-[10px]" colSpan={2}>{ev.note ?? "—"}</td>
-                                                        <td className="px-4 py-1.5 text-right font-mono text-zinc-500 dark:text-zinc-400">{fmtPrice(ev.price)}</td>
+                                                        className="border-b border-[var(--border-dim)] last:border-0 bg-[var(--bg-subtle)]">
+                                                        <td className="py-1.5 text-[var(--fg-muted)] font-mono whitespace-nowrap" style={{ paddingLeft: "3.5rem" }}>{ev.date}</td>
+                                                        <td className="px-4 py-1.5 text-[var(--fg-dim)] text-[10px]" colSpan={2}>{ev.note ?? "—"}</td>
+                                                        <td className="px-4 py-1.5 text-right font-mono text-[var(--fg-muted)]">{fmtPrice(ev.price)}</td>
                                                         {(["ret1m", "ret3m", "ret6m"] as const).map(k => {
                                                             const r = ev[k];
                                                             return (
-                                                                <td key={k} className={`px-4 py-1.5 text-right font-mono font-semibold text-[11px] ${r === null ? "text-zinc-300 dark:text-zinc-700" : r > 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                                                                <td key={k} className={`px-4 py-1.5 text-right font-mono font-semibold text-[11px] ${r === null ? "text-[var(--fg-dim)]" : r > 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
                                                                     {fmtPct(r)}
                                                                 </td>
                                                             );
@@ -612,18 +612,18 @@ function EventsView({ events, kindFilter, setKindFilter, retKey, retWindow }: {
                     </button>
                 ))}
             </div>
-            <div className="rounded-xl border border-zinc-100 dark:border-zinc-800 overflow-hidden">
+            <div className="rounded-md border border-[var(--border-dim)] overflow-hidden">
                 <div className="overflow-y-auto max-h-[560px]">
                     <table className="w-full text-xs">
-                        <thead className="sticky top-0 z-10 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
+                        <thead className="sticky top-0 z-10 bg-[var(--bg-subtle)] border-b border-[var(--border-dim)]">
                             <tr>
-                                <th className="text-left px-4 py-2.5 text-zinc-400 font-medium">Date</th>
-                                <th className="text-left px-4 py-2.5 text-zinc-400 font-medium">Type</th>
-                                <th className="text-left px-4 py-2.5 text-zinc-400 font-medium">Note</th>
-                                <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">BTC</th>
-                                <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">+1m</th>
-                                <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">+3m</th>
-                                <th className="text-right px-4 py-2.5 text-zinc-400 font-medium">+6m</th>
+                                <th className="text-left px-4 py-2.5 text-[var(--fg-dim)] font-medium">Date</th>
+                                <th className="text-left px-4 py-2.5 text-[var(--fg-dim)] font-medium">Type</th>
+                                <th className="text-left px-4 py-2.5 text-[var(--fg-dim)] font-medium">Note</th>
+                                <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">BTC</th>
+                                <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">+1m</th>
+                                <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">+3m</th>
+                                <th className="text-right px-4 py-2.5 text-[var(--fg-dim)] font-medium">+6m</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -631,27 +631,27 @@ function EventsView({ events, kindFilter, setKindFilter, retKey, retWindow }: {
                                 const hilite = ev.ret3m !== null && Math.abs(ev.ret3m) > 30;
                                 return (
                                     <tr key={`${ev.date}-${ev.type}`}
-                                        className={`border-b border-zinc-50 dark:border-zinc-900 last:border-0 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 ${hilite ? "bg-zinc-50/60 dark:bg-zinc-900/30" : ""}`}>
-                                        <td className="px-4 py-2 font-mono text-zinc-500 dark:text-zinc-400 whitespace-nowrap">{ev.date}</td>
+                                        className={`border-b border-[var(--border-dim)] last:border-0 hover:bg-[var(--bg-subtle)] ${hilite ? "bg-[var(--bg-subtle)]" : ""}`}>
+                                        <td className="px-4 py-2 font-mono text-[var(--fg-muted)] whitespace-nowrap">{ev.date}</td>
                                         <td className="px-4 py-2 whitespace-nowrap">
                                             <span className="group/type relative flex items-center gap-1.5 cursor-default">
                                                 <span>{TYPE_EMOJI[ev.type]}</span>
-                                                <span className={ev.kind === "Solar" ? "text-amber-600 dark:text-amber-400" : "text-violet-600 dark:text-violet-400"}>{ev.type}</span>
+                                                <span className={ev.kind === "Solar" ? "text-[var(--gold)]" : "text-[var(--cyan)]"}>{ev.type}</span>
                                                 {/* Tooltip */}
                                                 <span className="pointer-events-none absolute left-0 bottom-full mb-2 z-20 hidden group-hover/type:block w-64">
-                                                    <span className="block rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-[11px] text-zinc-600 dark:text-zinc-300 shadow-xl leading-relaxed whitespace-normal">
-                                                        <span className="font-semibold text-zinc-800 dark:text-zinc-100 block mb-1">{ev.type}</span>
+                                                    <span className="block panel px-3 py-2 text-[11px] text-[var(--fg-muted)] shadow-xl leading-relaxed whitespace-normal">
+                                                        <span className="font-semibold text-[var(--fg)] block mb-1">{ev.type}</span>
                                                         {TYPE_DESC[ev.type]}
                                                     </span>
                                                 </span>
                                             </span>
                                         </td>
-                                        <td className="px-4 py-2 text-zinc-400 dark:text-zinc-500 text-[10px] max-w-[160px] truncate">{ev.note ?? ""}</td>
-                                        <td className="px-4 py-2 text-right font-mono text-zinc-500 dark:text-zinc-400">{fmtPrice(ev.price)}</td>
+                                        <td className="px-4 py-2 text-[var(--fg-dim)] text-[10px] max-w-[160px] truncate">{ev.note ?? ""}</td>
+                                        <td className="px-4 py-2 text-right font-mono text-[var(--fg-muted)]">{fmtPrice(ev.price)}</td>
                                         {(["ret1m", "ret3m", "ret6m"] as const).map(k => {
                                             const r = ev[k];
                                             return (
-                                                <td key={k} className={`px-4 py-2 text-right font-mono font-semibold ${r === null ? "text-zinc-300 dark:text-zinc-700" : r > 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                                                <td key={k} className={`px-4 py-2 text-right font-mono font-semibold ${r === null ? "text-[var(--fg-dim)]" : r > 0 ? "text-[var(--up)]" : "text-[var(--down)]"}`}>
                                                     {fmtPct(r)}
                                                 </td>
                                             );

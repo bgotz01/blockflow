@@ -13,21 +13,18 @@ import {
     type Time,
 } from "lightweight-charts";
 import type { MAPoint } from "./CandleChart";
+import { chartTheme, METRIC_RAMPS, SCORE_COLOR, DOWN } from "../lib/chartTheme";
 
-// 9 distinct colors: metric family × period shade
-// Divergence: amber family, Slope: blue family, Streak: purple family
-const SERIES_COLORS: Record<Metric, Record<Period, string>> = {
-    divergence: { "50": "#fbbf24", "200": "#d97706", "500": "#92400e" },
-    slope: { "50": "#60a5fa", "200": "#2563eb", "500": "#1e3a8a" },
-    streak: { "50": "#c084fc", "200": "#7c3aed", "500": "#4c1d95" },
-};
+// 9 distinct colors: metric family × period shade.
+// Divergence: gold family, Slope: blue family, Streak: violet family.
+const SERIES_COLORS: Record<Metric, Record<Period, string>> = METRIC_RAMPS;
 // Period indicator colors for toggles (shared dot color)
 const PERIOD_COLORS: Record<Period, string> = {
-    "50": "#fbbf24",
-    "200": "#60a5fa",
-    "500": "#c084fc",
+    "50": METRIC_RAMPS.divergence["50"],
+    "200": METRIC_RAMPS.slope["50"],
+    "500": METRIC_RAMPS.streak["50"],
 };
-const SCORE_COLOR = "#eab308";
+
 
 type Metric = "divergence" | "slope" | "streak";
 const METRICS: Metric[] = ["divergence", "slope", "streak"];
@@ -130,9 +127,10 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
     // Create chart — repopulate data immediately so theme toggle doesn't blank the chart
     useEffect(() => {
         if (!containerRef.current) return;
-        const bg = isDark ? "#1c1c1c" : "#ffffff";
-        const text = isDark ? "#9ca3af" : "#64748b";
-        const border = isDark ? "#374151" : "#e2e8f0";
+        const t = chartTheme(isDark);
+        const bg = t.bg;
+        const text = t.text;
+        const border = t.border;
 
         const chart = createChart(containerRef.current, {
             layout: { background: { type: ColorType.Solid, color: bg }, textColor: text },
@@ -154,11 +152,11 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
         floorRef.current = chart.addSeries(LineSeries, boundaryOpts);
         ceilRef.current = chart.addSeries(LineSeries, boundaryOpts);
         const refOpts = { lineWidth: 1 as const, lineStyle: 2 as const, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...fixedRange };
-        lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-        hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#3f3f46" : "#d4d4d8" });
-        mid50Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: "#ef4444" });
-        lo0Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#6b7280" : "#9ca3af" });
-        hi100Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: isDark ? "#6b7280" : "#9ca3af" });
+        lo25Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+        hi75Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.reference });
+        mid50Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: DOWN });
+        lo0Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.silverDim });
+        hi100Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.silverDim });
 
         const priceFmt = { type: "custom" as const, formatter: (v: number) => `${Math.round(v)}%`, minMove: 1 };
         for (const m of METRICS) {
@@ -329,22 +327,22 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
     if (maData.length === 0) return null;
 
     return (
-        <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
+        <div className="mt-6 rounded-md border border-border bg-card overflow-hidden">
 
             {/* Row 1: title + date presets */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-dim)]">
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-black dark:text-white">Trend Percentile</span>
-                    <span className="text-xs italic text-zinc-400 dark:text-zinc-500">
+                    <span className="text-sm font-medium text-[var(--fg)]">Trend Percentile</span>
+                    <span className="text-xs italic text-[var(--fg-dim)]">
                         latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>
                 </div>
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="segmented">
                     {PRESETS.map((pr) => (
                         <button key={pr} onClick={() => setPreset(pr)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${preset === pr
-                                ? "bg-black text-white dark:bg-white dark:text-black"
-                                : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                            className={`segmented-item ${preset === pr
+                                ? "is-on"
+                                : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                 }`}
                         >
                             {pr}
@@ -354,26 +352,26 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
             </div>
 
             {/* Row 2: Show Lines — metric toggles (left) + MA period toggles (right) */}
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 flex-wrap gap-y-2">
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">Show Lines</span>
+            <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-dim)] flex-wrap gap-y-2">
+                <span className="text-xs text-[var(--fg-dim)]">Show Lines</span>
 
                 {METRICS.map((m) => (
                     <button key={m} onClick={() => toggleMetric(m)}
-                        className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${activeMetrics.has(m)
-                            ? "bg-zinc-800 border-zinc-600 text-white dark:bg-zinc-200 dark:border-zinc-400 dark:text-black"
-                            : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                        className={`segmented-item border ${activeMetrics.has(m)
+                            ? "bg-[var(--bg-raised)] border-[var(--gold-dim)] text-[var(--gold)]"
+                            : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
                             }`}
                     >
                         {METRIC_LABELS[m]}
                     </button>
                 ))}
 
-                <div className="ml-auto flex items-center gap-1">
+                <div className="segmented ml-auto">
                     {PERIODS.map((p) => (
                         <button key={p} onClick={() => togglePeriod(p)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${activePeriods.has(p)
-                                ? "bg-zinc-800 border-zinc-600 text-white dark:bg-zinc-200 dark:border-zinc-400 dark:text-black"
-                                : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                            className={`segmented-item border ${activePeriods.has(p)
+                                ? "bg-[var(--bg-raised)] border-[var(--gold-dim)] text-[var(--gold)]"
+                                : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                 }`}
                         >
                             {p}D
@@ -383,22 +381,22 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
             </div>
 
             {/* Row 3: Trend Score toggle + In Score — metric toggles (left) + MA period selector (right) */}
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-zinc-100 dark:border-zinc-800 flex-wrap gap-y-2">
+            <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-dim)] flex-wrap gap-y-2">
                 <button onClick={() => setShowScore((v) => !v)}
-                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${showScore ? "" : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                    className={`segmented-item border ${showScore ? "" : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
                         }`}
                     style={showScore ? { borderColor: SCORE_COLOR, color: SCORE_COLOR, backgroundColor: `${SCORE_COLOR}18` } : {}}
                 >
                     Trend Score
                 </button>
 
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">In Score</span>
+                <span className="text-xs text-[var(--fg-dim)]">In Score</span>
 
                 {METRICS.map((m) => (
                     <button key={m} onClick={() => toggleScoreMetric(m)}
-                        className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${showScore && scoreMetrics.has(m)
+                        className={`segmented-item border ${showScore && scoreMetrics.has(m)
                             ? ""
-                            : "border-transparent text-zinc-500 dark:text-zinc-600 hover:text-black dark:hover:text-white"
+                            : "border-transparent text-[var(--fg-dim)] hover:text-[var(--fg)]"
                             }`}
                         style={showScore && scoreMetrics.has(m) ? { borderColor: SCORE_COLOR, color: SCORE_COLOR } : {}}
                     >
@@ -406,12 +404,12 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
                     </button>
                 ))}
 
-                <div className="ml-auto flex items-center gap-1">
+                <div className="segmented ml-auto">
                     {PERIODS.map((p) => (
                         <button key={p} onClick={() => setScorePeriod(p)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors border ${showScore && scorePeriod === p
+                            className={`segmented-item border ${showScore && scorePeriod === p
                                 ? ""
-                                : "border-transparent text-zinc-500 dark:text-zinc-600 hover:text-black dark:hover:text-white"
+                                : "border-transparent text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                 }`}
                             style={showScore && scorePeriod === p ? { borderColor: SCORE_COLOR, color: SCORE_COLOR } : {}}
                         >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { chartTheme } from "../lib/chartTheme";
 
 type Props = {
     symbol: string; // e.g. "BINANCE:BTCUSDT" or "BYBIT:BTCUSDT.P"
@@ -25,8 +26,8 @@ export default function TradingViewWidget({ symbol, isDark }: Props) {
             theme: isDark ? "dark" : "light",
             style: "1",
             locale: "en",
-            backgroundColor: isDark ? "#000000" : "#ffffff",
-            gridColor: isDark ? "#18181b" : "#f4f4f5",
+            backgroundColor: chartTheme(isDark).bg,
+            gridColor: chartTheme(isDark).grid,
             hide_top_toolbar: false,
             hide_legend: false,
             save_image: false,

@@ -36,10 +36,27 @@ export default function LocalChartPage() {
     const [symbol, setSymbol] = useState(params.symbol.toUpperCase());
     const [assets, setAssets] = useState<string[]>([]);
     const [view, setView] = useState<View>("all");
+    const [latestCandle, setLatestCandle] = useState<string | null>(null);
 
     useEffect(() => {
         fetch("/api/db/assets").then((r) => r.json()).then(setAssets).catch(() => { });
     }, []);
+
+    useEffect(() => {
+        fetch(`/api/db/candles-daily/${symbol}`)
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    const latest = data[data.length - 1];
+                    setLatestCandle(
+                        new Date(latest.openTime).toLocaleDateString("en-US", {
+                            month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+                        })
+                    );
+                }
+            })
+            .catch(() => { });
+    }, [symbol]);
 
     function handleSymbolChange(e: React.ChangeEvent<HTMLSelectElement>) {
         const val = e.target.value;
@@ -55,7 +72,7 @@ export default function LocalChartPage() {
             <div className="flex items-center gap-4 mb-6 flex-wrap gap-y-3">
                 <button
                     onClick={() => router.push("/")}
-                    className="flex items-center gap-1.5 text-sm text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors"
+                    className="flex items-center gap-1.5 text-sm text-[var(--fg-dim)] hover:text-[var(--fg)] transition-colors"
                 >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="15 18 9 12 15 6" />
@@ -67,7 +84,7 @@ export default function LocalChartPage() {
                 <select
                     value={symbol}
                     onChange={handleSymbolChange}
-                    className="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-medium text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 cursor-pointer"
+                    className="px-3 py-1.5 rounded-md border border-[var(--border)] bg-transparent text-sm font-medium text-[var(--fg)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
                 >
                     {assets.length === 0 && (
                         <option value={symbol}>{symbol}</option>
@@ -78,14 +95,14 @@ export default function LocalChartPage() {
                 </select>
 
                 {/* View toggles */}
-                <div className="ml-auto flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="ml-auto segmented">
                     {VIEWS.map((v) => (
                         <button
                             key={v.id}
                             onClick={() => setView(v.id)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${view === v.id
-                                ? "bg-black text-white dark:bg-white dark:text-black"
-                                : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                            className={`segmented-item ${view === v.id
+                                ? "is-on"
+                                : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
                                 }`}
                         >
                             {v.label}
@@ -93,12 +110,18 @@ export default function LocalChartPage() {
                     ))}
                     <button
                         onClick={() => router.push("/localchart/ratio")}
-                        className="px-2.5 py-1 rounded text-xs font-medium transition-colors text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"
+                        className="segmented-item text-[var(--fg-dim)] hover:text-[var(--fg)]"
                     >
                         Ratio ↗
                     </button>
                 </div>
             </div>
+
+            {latestCandle && (
+                <p className="text-[0.65rem] data-mono text-[var(--fg-dim)] mb-4">
+                    candle data: {latestCandle}
+                </p>
+            )}
 
             <MetricsPanel symbol={symbol} />
 

@@ -41,16 +41,12 @@ export type MarketData = {
     marketCap?: number | null;
 };
 
-export async function getMarkets(): Promise<MarketData[]> {
-    const [meta, ctxs]: [{ universe: AssetMeta[] }, AssetCtx[]] =
-        await hlPost({ type: "metaAndAssetCtxs" });
-
+function parseMarkets(meta: { universe: AssetMeta[] }, ctxs: AssetCtx[]): MarketData[] {
     return meta.universe.map((asset, i) => {
         const ctx = ctxs[i];
         const mark = parseFloat(ctx.markPx);
         const prev = parseFloat(ctx.prevDayPx);
         const change24h = prev > 0 ? ((mark - prev) / prev) * 100 : 0;
-
         return {
             name: asset.name,
             markPx: ctx.markPx,
@@ -62,6 +58,18 @@ export async function getMarkets(): Promise<MarketData[]> {
             funding: ctx.funding,
         };
     });
+}
+
+export async function getMarkets(): Promise<MarketData[]> {
+    const [meta, ctxs]: [{ universe: AssetMeta[] }, AssetCtx[]] =
+        await hlPost({ type: "metaAndAssetCtxs" });
+    return parseMarkets(meta, ctxs);
+}
+
+export async function getTradFiMarkets(): Promise<MarketData[]> {
+    const [meta, ctxs]: [{ universe: AssetMeta[] }, AssetCtx[]] =
+        await hlPost({ type: "metaAndAssetCtxs", dex: "xyz" });
+    return parseMarkets(meta, ctxs);
 }
 
 export async function getAllMids(): Promise<Record<string, string>> {

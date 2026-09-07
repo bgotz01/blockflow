@@ -87,10 +87,10 @@ function rateYear(signIndex: number, yearAnimalIndex: number): YearRating {
 }
 
 const RATING_STYLE: Record<YearRating, { dot: string; text: string; label: string }> = {
-    good: { dot: "bg-green-500", text: "text-green-700 dark:text-green-400", label: "Good" },
-    neutral: { dot: "bg-zinc-400 dark:bg-zinc-600", text: "text-zinc-500 dark:text-zinc-400", label: "Neutral" },
-    cautious: { dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", label: "Cautious" },
-    difficult: { dot: "bg-red-500", text: "text-red-700 dark:text-red-400", label: "Difficult" },
+    good: { dot: "bg-[var(--up)]", text: "text-[var(--up)]", label: "Good" },
+    neutral: { dot: "bg-[var(--fg-dim)]", text: "text-[var(--fg-muted)]", label: "Neutral" },
+    cautious: { dot: "bg-[var(--gold)]", text: "text-[var(--gold)]", label: "Cautious" },
+    difficult: { dot: "bg-[var(--down)]", text: "text-[var(--down)]", label: "Difficult" },
 };
 
 // ─── CNY zodiac index helper ──────────────────────────────────────────────────
@@ -242,14 +242,14 @@ export default function ZodiacYearReturns({ coins }: Props) {
     const rightRows = rows.slice(6, 12);
 
     return (
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-6">
+        <div className="panel p-6 space-y-6">
             {/* Header + coin selector */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex-1">
-                    <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 tracking-wide uppercase">
+                    <h2 className="text-sm font-semibold text-[var(--fg)] tracking-wide uppercase">
                         Coin Year Returns
                     </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-0.5">
+                    <p className="text-xs text-[var(--fg-dim)] mt-0.5">
                         Price return per Chinese zodiac year (CNY start → CNY end)
                     </p>
                 </div>
@@ -266,8 +266,8 @@ export default function ZodiacYearReturns({ coins }: Props) {
                             key={label}
                             onClick={() => set((v) => !v)}
                             className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${active
-                                ? "border-zinc-400 dark:border-zinc-500 text-zinc-700 dark:text-zinc-200"
-                                : "border-zinc-200 dark:border-zinc-700 text-zinc-300 dark:text-zinc-600"
+                                ? "border-[var(--border-strong)] text-[var(--fg)]"
+                                : "border-[var(--border)] text-[var(--fg-dim)]"
                                 }`}
                         >
                             {label}
@@ -275,13 +275,13 @@ export default function ZodiacYearReturns({ coins }: Props) {
                     ))}
 
                     {/* Divider */}
-                    <span className="w-px h-4 bg-zinc-200 dark:bg-zinc-700 mx-1" />
+                    <span className="w-px h-4 bg-[var(--bg-raised)] mx-1" />
 
                     {/* Coin dropdown */}
                     <select
                         value={selectedSymbol}
                         onChange={(e) => setSelectedSymbol(e.target.value)}
-                        className="text-xs rounded-lg px-3 py-1.5 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 focus:outline-none cursor-pointer"
+                        className="text-xs rounded-md px-3 py-1.5 border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--fg)] focus:outline-none cursor-pointer"
                     >
                         {coins.map((c) => (
                             <option key={c.symbol} value={c.symbol}>
@@ -294,13 +294,13 @@ export default function ZodiacYearReturns({ coins }: Props) {
 
             {/* Selected coin zodiac */}
             {zodiacAnimal && selectedCoin && (
-                <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                <div className="flex items-center gap-3 px-4 py-3 rounded-md bg-[var(--bg-subtle)] border border-[var(--border)]">
                     <span className="text-3xl">{zodiacAnimal.emoji}</span>
                     <div>
-                        <p className="text-zinc-800 dark:text-zinc-200 font-medium text-sm">
+                        <p className="text-[var(--fg)] font-medium text-sm">
                             {selectedCoin.name} ({selectedCoin.symbol}) — Year of the {zodiacAnimal.name}
                         </p>
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
+                        <p className="text-xs text-[var(--fg-dim)] mt-0.5">
                             Inception {selectedCoin.inceptionDate} · zodiac index {zodiacIndex}
                         </p>
                     </div>
@@ -309,10 +309,10 @@ export default function ZodiacYearReturns({ coins }: Props) {
 
             {/* Table */}
             {loading && (
-                <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center py-4">Loading price data…</p>
+                <p className="text-xs text-[var(--fg-dim)] text-center py-4">Loading price data…</p>
             )}
             {error && (
-                <p className="text-xs text-red-500 dark:text-red-400 text-center py-4">{error}</p>
+                <p className="text-xs text-[var(--down)] text-center py-4">{error}</p>
             )}
             {!loading && !error && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2" style={{ gridTemplateRows: "repeat(6, auto)" }}>
@@ -330,9 +330,9 @@ export default function ZodiacYearReturns({ coins }: Props) {
                             <div
                                 key={row.year.label}
                                 style={{ gridColumn: col, gridRow }}
-                                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${isNow
-                                    ? "ring-1 ring-zinc-300 dark:ring-zinc-500 bg-zinc-100 dark:bg-zinc-900"
-                                    : "bg-zinc-50 dark:bg-zinc-900/50"
+                                className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm ${isNow
+                                    ? "ring-1 ring-[var(--gold)] bg-[var(--bg-subtle)]"
+                                    : "bg-[var(--bg-subtle)]"
                                     }`}
                             >
                                 {/* Rating bar */}
@@ -343,12 +343,12 @@ export default function ZodiacYearReturns({ coins }: Props) {
                                     <span className="text-base">{animal.emoji}</span>
                                     <div>
                                         <div className="flex items-center gap-1">
-                                            <span className="font-medium text-zinc-700 dark:text-zinc-200 text-xs">{row.year.label}</span>
+                                            <span className="font-medium text-[var(--fg)] text-xs">{row.year.label}</span>
                                             {isNow && (
-                                                <span className="text-[9px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-medium">now</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-[var(--fg-dim)] font-medium">now</span>
                                             )}
                                         </div>
-                                        <p className="text-[10px] text-zinc-400 dark:text-zinc-500">{animal.name}</p>
+                                        <p className="text-[10px] text-[var(--fg-dim)]">{animal.name}</p>
                                     </div>
                                 </div>
 
@@ -360,10 +360,10 @@ export default function ZodiacYearReturns({ coins }: Props) {
                                 {/* Date range */}
                                 {showDates && (
                                     <div className="hidden lg:block flex-shrink-0 w-44">
-                                        <p className="text-[10px] text-zinc-400 dark:text-zinc-400 font-mono">
+                                        <p className="text-[10px] text-[var(--fg-dim)] font-mono">
                                             {fmtIso(row.year.start)}
                                         </p>
-                                        <p className="text-[10px] text-zinc-300 dark:text-zinc-500 font-mono">
+                                        <p className="text-[10px] text-[var(--fg-dim)] font-mono">
                                             → {fmtIso(row.year.end)}
                                         </p>
                                     </div>
@@ -375,23 +375,23 @@ export default function ZodiacYearReturns({ coins }: Props) {
                                         {/* CNY return */}
                                         {showCNY && (
                                             <div className="relative group text-right min-w-[56px] cursor-default">
-                                                <p className="text-[10px] text-zinc-400 dark:text-zinc-500">CNY Return</p>
-                                                <p className={`text-xs font-semibold font-mono ${isFuture ? "text-zinc-400 dark:text-zinc-500"
-                                                    : returnPositive ? "text-green-600 dark:text-green-400"
-                                                        : returnNegative ? "text-red-600 dark:text-red-400"
-                                                            : "text-zinc-400 dark:text-zinc-500"
+                                                <p className="text-[10px] text-[var(--fg-dim)]">CNY Return</p>
+                                                <p className={`text-xs font-semibold font-mono ${isFuture ? "text-[var(--fg-dim)]"
+                                                    : returnPositive ? "text-[var(--up)]"
+                                                        : returnNegative ? "text-[var(--down)]"
+                                                            : "text-[var(--fg-dim)]"
                                                     }`}>
                                                     {loading ? "…" : fmtReturn(row.returnPct)}
                                                 </p>
                                                 {(row.openPrice || row.closePrice) && (
                                                     <div className="pointer-events-none absolute bottom-full right-0 mb-2 z-20 hidden group-hover:block">
-                                                        <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs shadow-xl whitespace-nowrap">
-                                                            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mb-1">CNY dates</p>
-                                                            <p className="text-zinc-600 dark:text-zinc-400">
-                                                                <span className="text-zinc-400 dark:text-zinc-600">Open </span>{fmtPrice(row.openPrice)}
+                                                        <div className="panel px-3 py-2 text-xs shadow-xl whitespace-nowrap">
+                                                            <p className="text-[10px] text-[var(--fg-dim)] mb-1">CNY dates</p>
+                                                            <p className="text-[var(--fg-muted)]">
+                                                                <span className="text-[var(--fg-dim)]">Open </span>{fmtPrice(row.openPrice)}
                                                             </p>
-                                                            <p className="text-zinc-600 dark:text-zinc-400 mt-0.5">
-                                                                <span className="text-zinc-400 dark:text-zinc-600">{isFuture ? "Last " : "Close "}</span>{fmtPrice(row.closePrice)}
+                                                            <p className="text-[var(--fg-muted)] mt-0.5">
+                                                                <span className="text-[var(--fg-dim)]">{isFuture ? "Last " : "Close "}</span>{fmtPrice(row.closePrice)}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -402,23 +402,23 @@ export default function ZodiacYearReturns({ coins }: Props) {
                                         {/* Western return — subtle comparison */}
                                         {showWest && (
                                             <div className="relative group text-right min-w-[56px] cursor-default">
-                                                <p className="text-[10px] text-zinc-400 dark:text-zinc-400">Jan–Dec</p>
-                                                <p className={`text-xs font-mono ${isFuture ? "text-zinc-300 dark:text-zinc-500"
-                                                    : row.westernReturnPct !== null && row.westernReturnPct >= 0 ? "text-zinc-400 dark:text-zinc-400"
-                                                        : row.westernReturnPct !== null && row.westernReturnPct < 0 ? "text-zinc-400 dark:text-zinc-400"
-                                                            : "text-zinc-300 dark:text-zinc-500"
+                                                <p className="text-[10px] text-[var(--fg-dim)]">Jan–Dec</p>
+                                                <p className={`text-xs font-mono ${isFuture ? "text-[var(--fg-dim)]"
+                                                    : row.westernReturnPct !== null && row.westernReturnPct >= 0 ? "text-[var(--fg-dim)]"
+                                                        : row.westernReturnPct !== null && row.westernReturnPct < 0 ? "text-[var(--fg-dim)]"
+                                                            : "text-[var(--fg-dim)]"
                                                     }`}>
                                                     {loading ? "…" : fmtReturn(row.westernReturnPct)}
                                                 </p>
                                                 {(row.westernOpenPrice || row.westernClosePrice) && (
                                                     <div className="pointer-events-none absolute bottom-full right-0 mb-2 z-20 hidden group-hover:block">
-                                                        <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs shadow-xl whitespace-nowrap">
-                                                            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mb-1">Jan 1 – Dec 31</p>
-                                                            <p className="text-zinc-600 dark:text-zinc-400">
-                                                                <span className="text-zinc-400 dark:text-zinc-600">Open </span>{fmtPrice(row.westernOpenPrice)}
+                                                        <div className="panel px-3 py-2 text-xs shadow-xl whitespace-nowrap">
+                                                            <p className="text-[10px] text-[var(--fg-dim)] mb-1">Jan 1 – Dec 31</p>
+                                                            <p className="text-[var(--fg-muted)]">
+                                                                <span className="text-[var(--fg-dim)]">Open </span>{fmtPrice(row.westernOpenPrice)}
                                                             </p>
-                                                            <p className="text-zinc-600 dark:text-zinc-400 mt-0.5">
-                                                                <span className="text-zinc-400 dark:text-zinc-600">{isFuture ? "Last " : "Close "}</span>{fmtPrice(row.westernClosePrice)}
+                                                            <p className="text-[var(--fg-muted)] mt-0.5">
+                                                                <span className="text-[var(--fg-dim)]">{isFuture ? "Last " : "Close "}</span>{fmtPrice(row.westernClosePrice)}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -427,7 +427,7 @@ export default function ZodiacYearReturns({ coins }: Props) {
                                         )}
                                     </div>
                                 ) : (
-                                    <p className="flex-1 text-right text-[10px] text-zinc-300 dark:text-zinc-600 italic">
+                                    <p className="flex-1 text-right text-[10px] text-[var(--fg-dim)] italic">
                                         not yet launched
                                     </p>
                                 )}
@@ -438,7 +438,7 @@ export default function ZodiacYearReturns({ coins }: Props) {
             )}
 
             {/* Legend */}
-            <div className="flex flex-wrap gap-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-[11px] text-zinc-400 dark:text-zinc-500">
+            <div className="flex flex-wrap gap-4 pt-3 border-t border-[var(--border-dim)] text-[11px] text-[var(--fg-dim)]">
                 {(Object.entries(RATING_STYLE) as [YearRating, typeof RATING_STYLE[YearRating]][]).map(([key, s]) => (
                     <div key={key} className="flex items-center gap-1.5">
                         <span className={`inline-block w-2 h-2 rounded-full ${s.dot}`} />

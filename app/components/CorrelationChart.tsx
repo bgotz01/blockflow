@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { chartTheme, correlationColor } from "../lib/chartTheme";
 import {
     createChart,
     ColorType,
@@ -26,13 +27,7 @@ function presetToFrom(preset: Preset, maxTime: number): number {
     return 0;
 }
 
-function corrColor(v: number): string {
-    if (v >= 0.7) return "#22c55e";
-    if (v >= 0.3) return "#84cc16";
-    if (v >= -0.3) return "#f59e0b";
-    if (v >= -0.7) return "#f97316";
-    return "#ef4444";
-}
+const corrColor = correlationColor;
 
 type Props = {
     asset?: string;
@@ -86,9 +81,10 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
     // Build chart once
     useEffect(() => {
         if (!containerRef.current) return;
-        const bg = isDark ? "#1c1c1c" : "#ffffff";
-        const text = isDark ? "#9ca3af" : "#64748b";
-        const border = isDark ? "#374151" : "#e2e8f0";
+        const t = chartTheme(isDark);
+        const bg = t.bg;
+        const text = t.text;
+        const border = t.border;
 
         const chart = createChart(containerRef.current, {
             layout: { background: { type: ColorType.Solid, color: bg }, textColor: text },
@@ -103,7 +99,7 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
         chartRef.current = chart;
 
         baselineRef.current = chart.addSeries(LineSeries, {
-            color: isDark ? "#374151" : "#e2e8f0",
+            color: t.border,
             lineWidth: 1,
             lineStyle: 2,
             priceLineVisible: false,
@@ -112,7 +108,7 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
         });
 
         seriesRef.current = chart.addSeries(LineSeries, {
-            color: "#3b82f6",
+            color: chartTheme(isDark).blue,
             lineWidth: 2,
             priceLineVisible: false,
             lastValueVisible: true,
@@ -140,18 +136,18 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
     }, [latest]);
 
     return (
-        <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
-            <div className="flex items-center px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+        <div className="mt-6 rounded-md border border-border bg-card overflow-hidden">
+            <div className="flex items-center px-4 py-3 border-b border-[var(--border-dim)]">
+                <div className="segmented">
                     {WINDOWS.map((w) => (
                         <button key={w} onClick={() => setWindow(w)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${window === w ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${window === w ? "is-on" : ""}`}>
                             {w}D
                         </button>
                     ))}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-black dark:text-white">
+                    <span className="text-sm font-medium text-[var(--fg)]">
                         {asset} / {macro} Correlation
                     </span>
                     {latest !== null && (
@@ -160,10 +156,10 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
                         </span>
                     )}
                 </div>
-                <div className="flex items-center gap-1 border border-zinc-200 dark:border-zinc-700 rounded-md p-0.5">
+                <div className="segmented">
                     {PRESETS.map((p) => (
                         <button key={p} onClick={() => setPreset(p)}
-                            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${preset === p ? "bg-black text-white dark:bg-white dark:text-black" : "text-zinc-400 dark:text-zinc-500 hover:text-black dark:hover:text-white"}`}>
+                            className={`segmented-item ${preset === p ? "is-on" : ""}`}>
                             {p}
                         </button>
                     ))}
