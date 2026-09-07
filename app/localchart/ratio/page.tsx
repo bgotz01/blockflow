@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RatioChart from "../../components/RatioChart";
+import AssetSelect from "../../components/AssetSelect";
 import { useTheme } from "../../providers";
 
 const DEFAULT_BASE = "BTC";
@@ -10,20 +11,15 @@ const DEFAULT_QUOTE = "NDX";
 
 export default function LocalRatioPage() {
     const router = useRouter();
-    const { theme } = useTheme();
-    const [assets, setAssets] = useState<string[]>([]);
+    const { theme: _theme } = useTheme(); // keep provider alive
     const [base, setBase] = useState(DEFAULT_BASE);
     const [quote, setQuote] = useState(DEFAULT_QUOTE);
     const [latestCandle, setLatestCandle] = useState<string | null>(null);
 
     useEffect(() => {
-        fetch("/api/db/assets").then((r) => r.json()).then(setAssets).catch(() => { });
-    }, []);
-
-    useEffect(() => {
         fetch(`/api/db/candles-daily/${base}`)
-            .then(r => r.json())
-            .then(data => {
+            .then((r) => r.json())
+            .then((data) => {
                 if (Array.isArray(data) && data.length > 0) {
                     const latest = data[data.length - 1];
                     setLatestCandle(
@@ -49,29 +45,16 @@ export default function LocalRatioPage() {
                     Back
                 </button>
 
-                <select
-                    value={base}
-                    onChange={(e) => setBase(e.target.value)}
-                    className="px-3 py-1.5 rounded-md border border-[var(--border)] bg-transparent text-sm font-medium text-[var(--fg)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
-                >
-                    {assets.length === 0 && <option value={base}>{base}</option>}
-                    {assets.map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
+                <AssetSelect value={base} onChange={setBase} />
 
                 <span className="text-sm text-[var(--fg-dim)]">/</span>
 
-                <select
-                    value={quote}
-                    onChange={(e) => setQuote(e.target.value)}
-                    className="px-3 py-1.5 rounded-md border border-[var(--border)] bg-transparent text-sm font-medium text-[var(--fg)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
-                >
-                    {assets.length === 0 && <option value={quote}>{quote}</option>}
-                    {assets.map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
+                <AssetSelect value={quote} onChange={setQuote} />
 
+                {/* Flip button */}
                 <button
                     onClick={() => { const prev = base; setBase(quote); setQuote(prev); }}
-                    className="p-1.5 rounded-md border border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)] transition-colors"
+                    className="p-1.5 rounded-md border border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors"
                     title="Flip"
                 >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

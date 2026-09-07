@@ -2,10 +2,36 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type GroupedAssets = {
-    crypto: string[];
-    macro: string[];
+// Static market-cap rank order (Sept 2026). Assets not listed here sort
+// alphabetically after the ranked ones. Update periodically as needed.
+const MC_RANK: Record<string, number> = {
+    BTC: 1, ETH: 2, USDT: 3, BNB: 4, SOL: 5, USDC: 6, XRP: 7, DOGE: 8,
+    TRX: 9, ADA: 10, HYPE: 11, TON: 12, AVAX: 13, LINK: 14, SHIB: 15,
+    SUI: 16, DOT: 17, XLM: 18, BCH: 19, LTC: 20, NEAR: 21, UNI: 22,
+    APT: 23, ICP: 24, HBAR: 25, ETC: 26, ARB: 27, POL: 28, VET: 29,
+    FIL: 30, OP: 31, ATOM: 32, RENDER: 33, INJ: 34, IMX: 35, SEI: 36,
+    WIF: 37, ENA: 38, PENDLE: 39, MNT: 40, JUP: 41, TAO: 42, BONK: 43,
+    STX: 44, FLOKI: 45, PYTH: 46, WLD: 47, GALA: 48, SAND: 49, MANA: 50,
+    AAVE: 51, MKR: 52, SNX: 53, CRV: 54, LDO: 55, GMX: 56, DYDX: 57,
+    BLUR: 58, TIA: 59, EIGEN: 60, W: 61, FET: 62, AR: 63, RUNE: 64,
+    FTM: 65, ZEC: 66, ALGO: 67, IOTA: 68, XMR: 69, DASH: 70, CAKE: 71,
+    AXS: 72, SUSHI: 73, COMP: 74, UMA: 75, ENS: 76, GAS: 77, NEO: 78,
+    PEPE: 79, TRUMP: 80, MELANIA: 81, AI16Z: 82, FARTCOIN: 83, PNUT: 84,
+    POPCAT: 85, BRETT: 86, MEW: 87, MOODENG: 88, NEIRO: 89, GOAT: 90,
+    VIRTUAL: 91, PENGU: 92, USUAL: 93, MOVE: 94, ANIME: 95, TURBO: 96,
+    ZEREBRO: 97, GRIFFAIN: 98, AIXBT: 99, BIO: 100,
 };
+
+function sortCrypto(assets: string[]): string[] {
+    return [...assets].sort((a, b) => {
+        const ra = MC_RANK[a] ?? Infinity;
+        const rb = MC_RANK[b] ?? Infinity;
+        if (ra !== rb) return ra - rb;
+        return a.localeCompare(b);
+    });
+}
+
+type GroupedAssets = { crypto: string[]; macro: string[] };
 
 type Props = {
     value: string;
@@ -22,9 +48,9 @@ export default function AssetSelect({ value, onChange, className = "" }: Props) 
         fetch("/api/db/assets?grouped=true")
             .then((r) => r.json())
             .then((data: GroupedAssets) => {
-                setGroups(data);
+                setGroups({ crypto: sortCrypto(data.crypto), macro: data.macro });
             })
-            .catch(() => {});
+            .catch(() => { });
     }, []);
 
     // Close on outside click
@@ -48,7 +74,7 @@ export default function AssetSelect({ value, onChange, className = "" }: Props) 
     }, []);
 
     const allAssets = [...groups.crypto, ...groups.macro];
-    const displayValue = allAssets.length === 0 ? value : value;
+    const displayValue = value;
 
     return (
         <div ref={ref} className={`relative ${className}`}>

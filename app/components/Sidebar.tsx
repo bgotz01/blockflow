@@ -102,7 +102,7 @@ function isSection(item: NavItem | NavSection): item is NavSection {
 export default function Sidebar() {
     const pathname = usePathname();
     const isActive = (href: string) =>
-        href === "/" ? pathname === "/" : pathname.startsWith(href);
+        href === "/" ? pathname === "/" : pathname === href || (pathname.startsWith(href + "/") && href !== "/localchart");
 
     return (
         <aside className="fixed top-14 left-0 bottom-0 w-56 z-40

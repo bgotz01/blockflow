@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import CandleChart from "../../components/CandleChart";
+import AssetSelect from "../../components/AssetSelect";
 import { useTheme } from "../../providers";
 import type { Candle, Interval } from "../../lib/hyperliquid";
 
@@ -32,7 +33,6 @@ export default function ChartPage() {
     const router = useRouter();
     const { theme } = useTheme();
 
-    const [coins, setCoins] = useState<string[]>([]);
     const [candles, setCandles] = useState<Candle[]>([]);
     const [interval, setInterval] = useState<Interval>("1h");
     const [activeRange, setActiveRange] = useState<string | null>(null);
@@ -40,23 +40,15 @@ export default function ChartPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetch("/api/db/assets")
-            .then((r) => r.json())
-            .then((data: string[]) => setCoins(data))
-            .catch(() => { });
-    }, []);
-
     const fetchCandles = useCallback(async (ivl: Interval, start: number | null) => {
         setLoading(true);
         setError(null);
         try {
-            const params = new URLSearchParams({ coin, interval: ivl });
-            if (start) params.set("startTime", String(start));
-            const res = await fetch(`/api/hl/candles?${params}`);
+            const p = new URLSearchParams({ coin, interval: ivl });
+            if (start) p.set("startTime", String(start));
+            const res = await fetch(`/api/hl/candles?${p}`);
             if (!res.ok) throw new Error("Failed to fetch candles");
-            const data: Candle[] = await res.json();
-            setCandles(data);
+            setCandles(await res.json());
         } catch (e) {
             setError(String(e));
         } finally {
@@ -66,8 +58,7 @@ export default function ChartPage() {
 
     useEffect(() => { fetchCandles(interval, startTime); }, [fetchCandles, interval, startTime]);
 
-    const handleCoinChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const val = e.target.value;
+    const handleCoinChange = (val: string) => {
         if (val && val !== coin.toUpperCase()) router.push(`/chart/${val}`);
     };
 
@@ -91,7 +82,7 @@ export default function ChartPage() {
 
     return (
         <div className="p-8">
-            {/* ── Header cartouche ── */}
+            {/* ── Header ── */}
             <div className="mb-6">
                 <button
                     onClick={() => router.back()}
@@ -111,21 +102,7 @@ export default function ChartPage() {
                             <p className="eyebrow mb-1">Perpetual</p>
                             <h1 className="text-2xl text-[var(--fg)]">{coin}-PERP</h1>
                         </div>
-
-                        <select
-                            value={coin.toUpperCase()}
-                            onChange={handleCoinChange}
-                            className="mb-1 px-2 py-1 rounded-md border border-[var(--border)]
-                                       bg-[var(--bg-inset)] data-mono text-[var(--fg)]
-                                       focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
-                        >
-                            {coins.length === 0 && (
-                                <option value={coin.toUpperCase()}>{coin.toUpperCase()}</option>
-                            )}
-                            {coins.map((c) => (
-                                <option key={c} value={c}>{c}</option>
-                            ))}
-                        </select>
+                        <AssetSelect value={coin.toUpperCase()} onChange={handleCoinChange} />
                     </div>
 
                     <div className="flex items-end gap-3 flex-wrap">
@@ -152,36 +129,24 @@ export default function ChartPage() {
 
             {/* Chart card */}
             <div className="panel overflow-hidden">
-                {/* Controls */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-dim)] flex-wrap gap-2">
-                    {/* Interval */}
                     <div className="segmented">
                         {INTERVALS.map((i) => (
                             <button
                                 key={i.value}
                                 onClick={() => handleInterval(i.value)}
-                                className={`segmented-item
-                  ${interval === i.value && !activeRange
-                                        ? "is-on"
-                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
-                                    }`}
+                                className={`segmented-item ${interval === i.value && !activeRange ? "is-on" : "text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
                             >
                                 {i.label}
                             </button>
                         ))}
                     </div>
-
-                    {/* Range */}
                     <div className="segmented">
                         {RANGES.map((r) => (
                             <button
                                 key={r.label}
                                 onClick={() => handleRange(r)}
-                                className={`segmented-item
-                  ${activeRange === r.label
-                                        ? "is-on"
-                                        : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
-                                    }`}
+                                className={`segmented-item ${activeRange === r.label ? "is-on" : "text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
                             >
                                 {r.label}
                             </button>
@@ -189,7 +154,6 @@ export default function ChartPage() {
                     </div>
                 </div>
 
-                {/* Chart */}
                 <div className="p-4">
                     {loading ? (
                         <div className="w-full h-[420px] flex items-center justify-center">

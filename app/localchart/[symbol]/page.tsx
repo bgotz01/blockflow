@@ -11,6 +11,7 @@ import ZScoreChart from "../../components/ZScoreChart";
 import SlopeChart from "../../components/SlopeChart";
 import CorrelationChart from "../../components/CorrelationChart";
 import MADivergenceChart from "../../components/MADivergenceChart";
+import AssetSelect from "../../components/AssetSelect";
 import { useTheme } from "../../providers";
 
 type View = "price" | "divergence" | "madivergence" | "trend" | "volatility" | "zscore" | "slope" | "correlation" | "all";
@@ -34,18 +35,13 @@ export default function LocalChartPage() {
     const pressureTimeScaleRef = useRef<{ setVisibleRange: (from: number, to: number) => void } | null>(null);
 
     const [symbol, setSymbol] = useState(params.symbol.toUpperCase());
-    const [assets, setAssets] = useState<string[]>([]);
     const [view, setView] = useState<View>("all");
     const [latestCandle, setLatestCandle] = useState<string | null>(null);
 
     useEffect(() => {
-        fetch("/api/db/assets").then((r) => r.json()).then(setAssets).catch(() => { });
-    }, []);
-
-    useEffect(() => {
         fetch(`/api/db/candles-daily/${symbol}`)
-            .then(r => r.json())
-            .then(data => {
+            .then((r) => r.json())
+            .then((data) => {
                 if (Array.isArray(data) && data.length > 0) {
                     const latest = data[data.length - 1];
                     setLatestCandle(
@@ -58,8 +54,7 @@ export default function LocalChartPage() {
             .catch(() => { });
     }, [symbol]);
 
-    function handleSymbolChange(e: React.ChangeEvent<HTMLSelectElement>) {
-        const val = e.target.value;
+    function handleSymbolChange(val: string) {
         setSymbol(val);
         router.replace(`/localchart/${val}`);
     }
@@ -68,7 +63,7 @@ export default function LocalChartPage() {
 
     return (
         <div className="p-8">
-            {/* Header row: back + ticker input + view toggles */}
+            {/* Header row */}
             <div className="flex items-center gap-4 mb-6 flex-wrap gap-y-3">
                 <button
                     onClick={() => router.push("/")}
@@ -80,19 +75,7 @@ export default function LocalChartPage() {
                     Back
                 </button>
 
-                {/* Ticker dropdown */}
-                <select
-                    value={symbol}
-                    onChange={handleSymbolChange}
-                    className="px-3 py-1.5 rounded-md border border-[var(--border)] bg-transparent text-sm font-medium text-[var(--fg)] focus:outline-none focus:ring-1 focus:ring-[var(--gold)] cursor-pointer"
-                >
-                    {assets.length === 0 && (
-                        <option value={symbol}>{symbol}</option>
-                    )}
-                    {assets.map((a) => (
-                        <option key={a} value={a}>{a}</option>
-                    ))}
-                </select>
+                <AssetSelect value={symbol} onChange={handleSymbolChange} />
 
                 {/* View toggles */}
                 <div className="ml-auto segmented">
@@ -100,10 +83,7 @@ export default function LocalChartPage() {
                         <button
                             key={v.id}
                             onClick={() => setView(v.id)}
-                            className={`segmented-item ${view === v.id
-                                ? "is-on"
-                                : "text-[var(--fg-dim)] hover:text-[var(--fg)]"
-                                }`}
+                            className={`segmented-item ${view === v.id ? "is-on" : "text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
                         >
                             {v.label}
                         </button>
@@ -126,69 +106,36 @@ export default function LocalChartPage() {
             <MetricsPanel symbol={symbol} />
 
             {show("price") && (
-                <LocalChart
-                    symbol={symbol}
-                    externalTimeScaleRef={pressureTimeScaleRef}
-                />
+                <LocalChart symbol={symbol} externalTimeScaleRef={pressureTimeScaleRef} />
             )}
 
-
             {show("divergence") && (
-                <DivergenceChart
-                    symbol={symbol}
-                    isDark={isDark}
-                    timeScaleRef={pressureTimeScaleRef}
-                />
+                <DivergenceChart symbol={symbol} isDark={isDark} timeScaleRef={pressureTimeScaleRef} />
             )}
 
             {show("madivergence") && (
-                <MADivergenceChart
-                    symbol={symbol}
-                    isDark={isDark}
-                    timeScaleRef={pressureTimeScaleRef}
-                />
+                <MADivergenceChart symbol={symbol} isDark={isDark} timeScaleRef={pressureTimeScaleRef} />
             )}
 
             {show("trend") && (
-                <TrendPercentile
-                    symbol={symbol}
-                    isDark={isDark}
-                />
+                <TrendPercentile symbol={symbol} isDark={isDark} />
             )}
 
             {show("volatility") && (
-                <VolatilityChart
-                    symbol={symbol}
-                    isDark={isDark}
-                    timeScaleRef={pressureTimeScaleRef}
-                />
+                <VolatilityChart symbol={symbol} isDark={isDark} timeScaleRef={pressureTimeScaleRef} />
             )}
 
             {show("zscore") && (
-                <ZScoreChart
-                    symbol={symbol}
-                    isDark={isDark}
-                    timeScaleRef={pressureTimeScaleRef}
-                />
+                <ZScoreChart symbol={symbol} isDark={isDark} timeScaleRef={pressureTimeScaleRef} />
             )}
 
             {show("slope") && (
-                <SlopeChart
-                    symbol={symbol}
-                    isDark={isDark}
-                    timeScaleRef={pressureTimeScaleRef}
-                />
+                <SlopeChart symbol={symbol} isDark={isDark} timeScaleRef={pressureTimeScaleRef} />
             )}
 
             {show("correlation") && (
-                <CorrelationChart
-                    asset={symbol}
-                    macro="NDX"
-                    isDark={isDark}
-                />
+                <CorrelationChart asset={symbol} macro="NDX" isDark={isDark} />
             )}
-
-
         </div>
     );
 }
