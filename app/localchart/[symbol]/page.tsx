@@ -59,6 +59,15 @@ export default function LocalChartPage() {
         router.replace(`/localchart/${val}`);
     }
 
+    function handleViewChange(v: View) {
+        setView(v);
+        if (v === "all") {
+            router.replace(`/localchart/${symbol}`);
+        } else {
+            router.replace(`/localchart/${symbol}/${v}`);
+        }
+    }
+
     const show = (v: View) => view === "all" || view === v;
 
     return (
@@ -82,7 +91,7 @@ export default function LocalChartPage() {
                     {VIEWS.map((v) => (
                         <button
                             key={v.id}
-                            onClick={() => setView(v.id)}
+                            onClick={() => handleViewChange(v.id)}
                             className={`segmented-item ${view === v.id ? "is-on" : "text-[var(--fg-dim)] hover:text-[var(--fg)]"}`}
                         >
                             {v.label}

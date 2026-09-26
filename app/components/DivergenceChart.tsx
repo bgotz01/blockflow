@@ -65,6 +65,12 @@ function getSeriesData(maData: MAPoint[], metric: Metric, period: "50" | "200" |
         });
 }
 
+function applyPreset(chart: IChartApi, preset: Preset, maxTime: number) {
+    if (preset === "All" || maxTime === 0) { chart.timeScale().fitContent(); return; }
+    const from = presetToFrom(preset, maxTime);
+    chart.timeScale().setVisibleRange({ from: from as Time, to: maxTime as Time });
+}
+
 function PressureChart({ maData, metric, mode, visibility, isDark, height, preset, timeScaleRef }: {
     maData: MAPoint[];
     metric: Metric;
@@ -91,10 +97,12 @@ function PressureChart({ maData, metric, mode, visibility, isDark, height, prese
     const metricRef = useRef(metric);
     const modeRef = useRef(mode);
     const visibilityRef = useRef(visibility);
+    const presetRef = useRef(preset);
     useEffect(() => { maDataRef.current = maData; }, [maData]);
     useEffect(() => { metricRef.current = metric; }, [metric]);
     useEffect(() => { modeRef.current = mode; }, [mode]);
     useEffect(() => { visibilityRef.current = visibility; }, [visibility]);
+    useEffect(() => { presetRef.current = preset; }, [preset]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -166,7 +174,7 @@ function PressureChart({ maData, metric, mode, visibility, isDark, height, prese
             } else {
                 baselineRef.current?.setData([{ time: minT, value: 0 }, { time: maxT, value: 0 }]);
             }
-            chart.timeScale().fitContent();
+            applyPreset(chart, presetRef.current, maxTimeRef.current);
             if (!isPct) chart.priceScale("right").applyOptions({ autoScale: true });
         }
 
@@ -223,9 +231,9 @@ function PressureChart({ maData, metric, mode, visibility, isDark, height, prese
             }
         }
 
-        chartRef.current.timeScale().fitContent();
+        applyPreset(chartRef.current, preset, maxTimeRef.current);
         if (!isPct) chartRef.current.priceScale("right").applyOptions({ autoScale: true });
-    }, [maData, metric, mode]);
+    }, [maData, metric, mode, preset]);
 
     useEffect(() => {
         if (!chartRef.current || maxTimeRef.current === 0) return;
@@ -290,7 +298,7 @@ export default function DivergenceChart({ symbol, isDark, timeScaleRef, height =
                     ))}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                    <span className="text-sm font-medium text-[var(--fg)]">Trend Analytics</span>
+                    <span className="text-sm font-medium text-[var(--fg)]">Divergence Chart</span>
                     <span className="text-xs italic text-[var(--fg-dim)]">
                         latest: {new Date(maData[maData.length - 1].date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>

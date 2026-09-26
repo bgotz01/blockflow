@@ -43,6 +43,27 @@ function calcPercentiles(values: (number | null)[]): (number | null)[] {
     return result;
 }
 
+// Rolling 5-year window percentile (5 * 365 = 1825 days)
+const WINDOW_5Y = 5 * 365;
+function calcPercentiles5Y(values: (number | null)[]): (number | null)[] {
+    const result: (number | null)[] = new Array(values.length).fill(null);
+    // track indices of non-null values so we can build a sliding window
+    const nonNullIdx: number[] = [];
+    for (let i = 0; i < values.length; i++) {
+        const v = values[i];
+        if (v === null) continue;
+        nonNullIdx.push(i);
+        // window: all non-null indices within the last WINDOW_5Y positions
+        const windowStart = i - WINDOW_5Y + 1;
+        const window = nonNullIdx
+            .filter((idx) => idx >= windowStart)
+            .map((idx) => values[idx] as number);
+        const below = window.filter((x) => x <= v).length;
+        result[i] = (below / window.length) * 100;
+    }
+    return result;
+}
+
 function calcVolatility(closes: number[], period: number): (number | null)[] {
     const logReturns = closes.map((c, i) => i === 0 ? null : Math.log(c / closes[i - 1]));
     const result: (number | null)[] = new Array(closes.length).fill(null);
@@ -101,6 +122,7 @@ async function calcAsset(asset: string): Promise<number> {
     const pctSlope50 = calcPercentiles(slopes50); const pctSlope200 = calcPercentiles(slopes200); const pctSlope500 = calcPercentiles(slopes500);
     const pctStreak50 = calcPercentiles(streaks50 as (number | null)[]); const pctStreak200 = calcPercentiles(streaks200 as (number | null)[]); const pctStreak500 = calcPercentiles(streaks500 as (number | null)[]);
     const pctVol50 = calcPercentiles(vols50); const pctVol200 = calcPercentiles(vols200); const pctVol500 = calcPercentiles(vols500);
+    const pctVol50_5y = calcPercentiles5Y(vols50); const pctVol200_5y = calcPercentiles5Y(vols200); const pctVol500_5y = calcPercentiles5Y(vols500);
     const pctZScore50 = calcPercentiles(zScores50); const pctZScore200 = calcPercentiles(zScores200); const pctZScore500 = calcPercentiles(zScores500);
 
     let upserted = 0;
@@ -120,6 +142,7 @@ async function calcAsset(asset: string): Promise<number> {
                 pctStreak50: pctStreak50[i] ?? undefined, pctStreak200: pctStreak200[i] ?? undefined, pctStreak500: pctStreak500[i] ?? undefined,
                 vol50: vols50[i] ?? undefined, vol200: vols200[i] ?? undefined, vol500: vols500[i] ?? undefined,
                 pctVol50: pctVol50[i] ?? undefined, pctVol200: pctVol200[i] ?? undefined, pctVol500: pctVol500[i] ?? undefined,
+                pctVol50_5y: pctVol50_5y[i] ?? undefined, pctVol200_5y: pctVol200_5y[i] ?? undefined, pctVol500_5y: pctVol500_5y[i] ?? undefined,
                 zScore50: zScores50[i] ?? undefined, zScore200: zScores200[i] ?? undefined, zScore500: zScores500[i] ?? undefined,
                 pctZScore50: pctZScore50[i] ?? undefined, pctZScore200: pctZScore200[i] ?? undefined, pctZScore500: pctZScore500[i] ?? undefined,
             },
@@ -134,6 +157,7 @@ async function calcAsset(asset: string): Promise<number> {
                 pctStreak50: pctStreak50[i], pctStreak200: pctStreak200[i], pctStreak500: pctStreak500[i],
                 vol50: vols50[i], vol200: vols200[i], vol500: vols500[i],
                 pctVol50: pctVol50[i], pctVol200: pctVol200[i], pctVol500: pctVol500[i],
+                pctVol50_5y: pctVol50_5y[i], pctVol200_5y: pctVol200_5y[i], pctVol500_5y: pctVol500_5y[i],
                 zScore50: zScores50[i], zScore200: zScores200[i], zScore500: zScores500[i],
                 pctZScore50: pctZScore50[i], pctZScore200: pctZScore200[i], pctZScore500: pctZScore500[i],
             },

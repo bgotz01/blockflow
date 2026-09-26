@@ -39,6 +39,45 @@ function fmtFunding(n: string) {
 }
 
 type Mode = "crypto" | "tradfi";
+type TradFiFilter = "all" | "macro" | "stocks";
+
+// Tickers (without the xyz: prefix) that are macro instruments:
+// equity indexes and commodities traded as perps on Hyperliquid xyz dex
+const MACRO_TICKERS = new Set([
+    // Equity indexes
+    "XYZ100",  // NASDAQ 100
+    "ES",      // S&P 500 futures
+    "SPX",     // S&P 500
+    "NDX",     // NASDAQ 100
+    "DJI",     // Dow Jones
+    "RUT",     // Russell 2000
+    "VIX",     // Volatility Index
+    "NKY",     // Nikkei 225
+    "DAX",     // DAX
+    "FTSE",    // FTSE 100
+    "CAC",     // CAC 40
+    // Commodities
+    "GOLD",    // Gold
+    "SILVER",  // Silver
+    "XAU",     // Gold (alt ticker)
+    "XAG",     // Silver (alt ticker)
+    "CL",      // Crude oil WTI
+    "OIL",     // Oil
+    "NG",      // Natural gas
+    "HG",      // Copper
+    "WHEAT",   // Wheat
+    "CORN",    // Corn
+    // FX / rates
+    "DXY",     // US Dollar Index
+    "TNX",     // 10-year Treasury yield
+    "TLT",     // Long-dated Treasury ETF
+    "GLD",     // Gold ETF
+    "SLV",     // Silver ETF
+    "USO",     // Oil ETF
+    "SPY",     // S&P 500 ETF  — macro ETF
+    "QQQ",     // NASDAQ ETF   — macro ETF
+    "IWM",     // Russell ETF  — macro ETF
+]);
 
 const CRYPTO_HEADERS = ["Pair", "Market Cap", "Mark Price", "24h Change", "Volume", "Open Interest", "Funding", "Circ. Supply"];
 const TRADFI_HEADERS = ["Pair", "Mark Price", "24h Change", "Volume", "Open Interest", "Funding"];
@@ -67,6 +106,7 @@ function StatCard({ label, value, sub, loading }: {
 export default function Dashboard() {
     const router = useRouter();
     const [mode, setMode] = useState<Mode>("crypto");
+    const [tradFiFilter, setTradFiFilter] = useState<TradFiFilter>("all");
     const [markets, setMarkets] = useState<MarketData[]>([]);
     const [tradfiMarkets, setTradfiMarkets] = useState<MarketData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -100,7 +140,14 @@ export default function Dashboard() {
     }, [fetchMarkets]);
 
     const cryptoTop = markets.filter(m => !["VVV", "WLD", "XPL", "ASTER"].includes(m.name)).slice(0, 10);
-    const tradfiTop = tradfiMarkets.slice(0, 10);
+
+    const filteredTradfi = tradfiMarkets.filter(m => {
+        const t = ticker(m.name);
+        if (tradFiFilter === "macro") return MACRO_TICKERS.has(t);
+        if (tradFiFilter === "stocks") return !MACRO_TICKERS.has(t);
+        return true;
+    });
+    const tradfiTop = filteredTradfi.slice(0, 10);
     const visibleTop = mode === "crypto" ? cryptoTop : tradfiTop;
     const topSymbolsKey = visibleTop.map(m => m.name).join(",");
 
@@ -155,7 +202,11 @@ export default function Dashboard() {
                     <p className="text-xs mt-1.5 text-[var(--fg-muted)]">
                         {mode === "crypto"
                             ? "Perpetual futures — live market data"
-                            : "Tokenised stock & ETF perps — live"}
+                            : tradFiFilter === "macro"
+                                ? "Indexes & commodities perps — live"
+                                : tradFiFilter === "stocks"
+                                    ? "Tokenised stock perps — live"
+                                    : "Tokenised stock & ETF perps — live"}
                     </p>
                 </div>
 
@@ -174,6 +225,23 @@ export default function Dashboard() {
                             </button>
                         ))}
                     </div>
+
+                    {mode === "tradfi" && (
+                        <div className="segmented" role="group" aria-label="TradFi category">
+                            {(["all", "macro", "stocks"] as TradFiFilter[]).map(f => (
+                                <button
+                                    key={f}
+                                    type="button"
+                                    onClick={() => setTradFiFilter(f)}
+                                    className="segmented-item"
+                                    data-active={tradFiFilter === f}
+                                    aria-pressed={tradFiFilter === f}
+                                >
+                                    {f === "all" ? "All" : f === "macro" ? "Macro" : "Stocks"}
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
                     {lastUpdated && (
                         <div className="flex flex-col items-end gap-0.5">
@@ -224,7 +292,13 @@ export default function Dashboard() {
             <div className="panel panel-gilded overflow-hidden">
                 <div className="panel-head">
                     <h2 className="panel-head-title">
-                        {mode === "crypto" ? "Top Markets by Volume" : "TradFi Markets by Volume"}
+                        {mode === "crypto"
+                            ? "Top Markets by Volume"
+                            : tradFiFilter === "macro"
+                                ? "Macro Markets by Volume"
+                                : tradFiFilter === "stocks"
+                                    ? "Stock Markets by Volume"
+                                    : "TradFi Markets by Volume"}
                     </h2>
                     <div className="flex items-center gap-2">
                         <span className="live-dot" />
@@ -261,7 +335,11 @@ export default function Dashboard() {
                                             <td colSpan={6}
                                                 className="!px-6 !py-12 text-center !whitespace-normal
                                                            text-[var(--fg-muted)]">
-                                                No TradFi markets available.
+                                                {tradFiFilter === "macro"
+                                                    ? "No macro markets available."
+                                                    : tradFiFilter === "stocks"
+                                                        ? "No stock markets available."
+                                                        : "No TradFi markets available."}
                                             </td>
                                         </tr>
                                     )

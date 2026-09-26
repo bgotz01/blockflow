@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -14,12 +15,12 @@ import {
 } from "lightweight-charts";
 import type { MAPoint } from "./CandleChart";
 import { chartTheme, MA_COLORS, DOWN } from "../lib/chartTheme";
-
 const VOL_COLORS = { vol50: MA_COLORS.ma50, vol200: MA_COLORS.ma200, vol500: MA_COLORS.ma500 };
 type VolKey = "vol50" | "vol200" | "vol500";
 const PRESETS = ["2Y", "5Y", "10Y", "All"] as const;
 type Preset = typeof PRESETS[number];
 type Mode = "actual" | "percentile";
+type PctWindow = "all" | "5y";
 
 function presetToFrom(preset: Preset, maxTime: number): number {
     const now = maxTime * 1000;
@@ -29,23 +30,30 @@ function presetToFrom(preset: Preset, maxTime: number): number {
     return 0;
 }
 
-function getVolData(maData: MAPoint[], key: VolKey, mode: Mode): LineData[] {
-    const dataKey = mode === "actual"
-        ? key
-        : (`pct${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof MAPoint);
+function getVolData(maData: MAPoint[], key: VolKey, mode: Mode, pctWindow: PctWindow): LineData[] {
+    let dataKey: keyof MAPoint;
+    if (mode === "actual") {
+        dataKey = key;
+    } else if (pctWindow === "5y") {
+        // key is "vol50" | "vol200" | "vol500" → "pctVol50_5y" | "pctVol200_5y" | "pctVol500_5y"
+        dataKey = (`pct${key.charAt(0).toUpperCase()}${key.slice(1)}_5y` as keyof MAPoint);
+    } else {
+        dataKey = (`pct${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof MAPoint);
+    }
     return maData
         .filter((p) => p[dataKey] !== null)
         .map((p) => ({ time: (new Date(p.date).getTime() / 1000) as Time, value: parseFloat(p[dataKey] as string) }))
         .filter((p) => isFinite(p.value));
 }
 
-function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleRef }: {
+function VolChart({ maData, visibility, isDark, height, preset, mode, pctWindow, timeScaleRef }: {
     maData: MAPoint[];
     visibility: Record<VolKey, boolean>;
     isDark: boolean;
     height: number;
     preset: Preset;
     mode: Mode;
+    pctWindow: PctWindow;
     timeScaleRef?: React.RefObject<{ setVisibleRange: (from: number, to: number) => void } | null>;
 }) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -63,9 +71,11 @@ function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleR
     const maDataRef = useRef(maData);
     const visibilityRef = useRef(visibility);
     const modeRef = useRef(mode);
+    const pctWindowRef = useRef(pctWindow);
     useEffect(() => { maDataRef.current = maData; }, [maData]);
     useEffect(() => { visibilityRef.current = visibility; }, [visibility]);
     useEffect(() => { modeRef.current = mode; }, [mode]);
+    useEffect(() => { pctWindowRef.current = pctWindow; }, [pctWindow]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -110,9 +120,10 @@ function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleR
 
         const d = maDataRef.current;
         const m = modeRef.current;
-        const d50 = getVolData(d, "vol50", m);
-        const d200 = getVolData(d, "vol200", m);
-        const d500 = getVolData(d, "vol500", m);
+        const pw = pctWindowRef.current;
+        const d50 = getVolData(d, "vol50", m, pw);
+        const d200 = getVolData(d, "vol200", m, pw);
+        const d500 = getVolData(d, "vol500", m, pw);
         s50Ref.current.setData(d50);
         s200Ref.current.setData(d200);
         s500Ref.current.setData(d500);
@@ -146,13 +157,13 @@ function VolChart({ maData, visibility, isDark, height, preset, mode, timeScaleR
         }
 
         return () => { ro.disconnect(); chart.remove(); };
-    }, [isDark, height, mode]);
+    }, [isDark, height, mode, pctWindow]);
 
     useEffect(() => {
         if (!s50Ref.current || !s200Ref.current || !s500Ref.current || !chartRef.current) return;
-        const d50 = getVolData(maData, "vol50", mode);
-        const d200 = getVolData(maData, "vol200", mode);
-        const d500 = getVolData(maData, "vol500", mode);
+        const d50 = getVolData(maData, "vol50", mode, pctWindow);
+        const d200 = getVolData(maData, "vol200", mode, pctWindow);
+        const d500 = getVolData(maData, "vol500", mode, pctWindow);
         s50Ref.current.setData(d50);
         s200Ref.current.setData(d200);
         s500Ref.current.setData(d500);
@@ -200,6 +211,7 @@ export default function VolatilityChart({ symbol, isDark, timeScaleRef, height =
     const [visibility, setVisibility] = useState<Record<VolKey, boolean>>({ vol50: false, vol200: true, vol500: false });
     const [preset, setPreset] = useState<Preset>("5Y");
     const [mode, setMode] = useState<Mode>("actual");
+    const [pctWindow, setPctWindow] = useState<PctWindow>("all");
 
     const toggle = (key: VolKey) => setVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
 
@@ -218,13 +230,25 @@ export default function VolatilityChart({ symbol, isDark, timeScaleRef, height =
     return (
         <div className="mt-6 rounded-md border border-border bg-card overflow-hidden">
             <div className="flex items-center px-4 py-3 border-b border-[var(--border-dim)]">
-                <div className="segmented">
-                    {(["actual", "percentile"] as Mode[]).map((m) => (
-                        <button key={m} onClick={() => setMode(m)}
-                            className={`segmented-item ${mode === m ? "is-on" : ""}`}>
-                            {m}
-                        </button>
-                    ))}
+                <div className="flex items-center gap-2">
+                    <div className="segmented">
+                        {(["actual", "percentile"] as Mode[]).map((m) => (
+                            <button key={m} onClick={() => setMode(m)}
+                                className={`segmented-item ${mode === m ? "is-on" : ""}`}>
+                                {m}
+                            </button>
+                        ))}
+                    </div>
+                    {mode === "percentile" && (
+                        <div className="segmented">
+                            {(["all", "5y"] as PctWindow[]).map((w) => (
+                                <button key={w} onClick={() => setPctWindow(w)}
+                                    className={`segmented-item ${pctWindow === w ? "is-on" : ""}`}>
+                                    {w.toUpperCase()}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 <div className="flex-1 flex flex-col items-center">
                     <span className="text-sm font-medium text-[var(--fg)]">Volatility</span>
@@ -253,7 +277,7 @@ export default function VolatilityChart({ symbol, isDark, timeScaleRef, height =
                 </div>
             </div>
             <div className="p-4">
-                <VolChart maData={maData} visibility={visibility} isDark={isDark} height={height} preset={preset} mode={mode} timeScaleRef={timeScaleRef} />
+                <VolChart maData={maData} visibility={visibility} isDark={isDark} height={height} preset={preset} mode={mode} pctWindow={pctWindow} timeScaleRef={timeScaleRef} />
             </div>
         </div>
     );

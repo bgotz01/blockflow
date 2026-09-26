@@ -196,14 +196,7 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
                                 ))}
                             </>
                         )}
-                        {MA_SYMBOLS.includes(symbol.toUpperCase()) && (
-                            <Link
-                                href={`/pressure/${symbol.toUpperCase()}`}
-                                className="text-xs text-[var(--fg-dim)] hover:text-[var(--fg)] border border-[var(--border)] rounded px-2 py-0.5 transition-colors"
-                            >
-                                Trend Pressure ↗
-                            </Link>
-                        )}
+
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="text-xs text-[var(--fg-dim)]">Custom</span>

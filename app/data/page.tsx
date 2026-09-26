@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import AssetSelect from "../components/AssetSelect";
+import { annualize, type DailyFunding } from "../lib/funding";
 
 type DailyRow = {
     openTime: string;
@@ -14,7 +15,11 @@ type DailyRow = {
     trades: number;
 };
 
-type SortKey = "openTime" | "open" | "high" | "low" | "close" | "volume" | "trades";
+/** A candle row with that day's funding joined on, annualized %. */
+type Row = DailyRow & { funding: number | null };
+
+type SortKey =
+    | "openTime" | "open" | "high" | "low" | "close" | "volume" | "trades" | "funding";
 type SortDir = "asc" | "desc";
 
 const PAGE_SIZE = 20;
@@ -40,13 +45,25 @@ const COLS: { key: SortKey; label: string; align: "left" | "right" }[] = [
     { key: "close", label: "Close", align: "right" },
     { key: "volume", label: "Volume", align: "right" },
     { key: "trades", label: "Trades", align: "right" },
+    { key: "funding", label: "Funding APR", align: "right" },
 ];
+
+function fmtPct(v: number | null): string {
+    if (v === null) return "—";
+    return `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
+}
+
+function pctColour(v: number | null): string {
+    if (v === null) return "var(--fg-dim)";
+    return v >= 0 ? "var(--up)" : "var(--down)";
+}
 
 export default function DataPage() {
     const router = useRouter();
 
     const [symbol, setSymbol] = useState("BTC");
     const [rows, setRows] = useState<DailyRow[]>([]);
+    const [funding, setFunding] = useState<DailyFunding[]>([]);
     const [loading, setLoading] = useState(false);
 
     const [sortKey, setSortKey] = useState<SortKey>("openTime");
@@ -54,23 +71,38 @@ export default function DataPage() {
     const [page, setPage] = useState(0);
     const [search, setSearch] = useState("");
 
-    // Load candles when symbol changes
+    // Load candles + funding when symbol changes
     useEffect(() => {
         if (!symbol) return;
         setLoading(true);
         setPage(0);
-        fetch(`/api/db/candles-daily/${symbol}`)
-            .then((r) => r.json())
-            .then((data: DailyRow[]) => {
-                setRows(data);
+        Promise.all([
+            fetch(`/api/db/candles-daily/${symbol}`).then((r) => r.json()),
+            fetch(`/api/db/funding-daily/${symbol}`).then((r) => (r.ok ? r.json() : [])),
+        ])
+            .then(([candles, fund]: [DailyRow[], DailyFunding[]]) => {
+                setRows(candles);
+                setFunding(Array.isArray(fund) ? fund : []);
                 setLoading(false);
             })
             .catch(() => setLoading(false));
     }, [symbol]);
 
+    // Join funding onto candles. Funding history only starts Oct 2023, so
+    // older candles simply carry null.
+    const joined = useMemo<Row[]>(() => {
+        const byDate = new Map(
+            funding.map((f) => [f.date, f.hours >= 20 ? annualize(f.rate) : null])
+        );
+        return rows.map((r) => ({
+            ...r,
+            funding: byDate.get(fmtDate(r.openTime)) ?? null,
+        }));
+    }, [rows, funding]);
+
     // Sort + filter
     const processed = useMemo(() => {
-        let data = [...rows];
+        let data = [...joined];
 
         if (search.trim()) {
             const q = search.trim();
@@ -83,13 +115,17 @@ export default function DataPage() {
                 const bv = b.openTime as string;
                 return sortDir === "asc" ? av.localeCompare(bv) : bv.localeCompare(av);
             }
-            const an = Number(a[sortKey]);
-            const bn = Number(b[sortKey]);
-            return sortDir === "asc" ? an - bn : bn - an;
+            // Nulls (pre-funding-history days) always sort last.
+            const av = a[sortKey];
+            const bv = b[sortKey];
+            if (av === null && bv === null) return 0;
+            if (av === null) return 1;
+            if (bv === null) return -1;
+            return sortDir === "asc" ? Number(av) - Number(bv) : Number(bv) - Number(av);
         });
 
         return data;
-    }, [rows, sortKey, sortDir, search]);
+    }, [joined, sortKey, sortDir, search]);
 
     const totalPages = Math.ceil(processed.length / PAGE_SIZE);
     const pageRows = processed.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -109,7 +145,7 @@ export default function DataPage() {
         return <span className="text-[var(--gold)]">{sortDir === "asc" ? "↑" : "↓"}</span>;
     }
 
-    function rowCloseColour(r: DailyRow) {
+    function rowCloseColour(r: Row) {
         const o = Number(r.open);
         const c = Number(r.close);
         if (c > o) return "var(--up)";
@@ -145,7 +181,7 @@ export default function DataPage() {
                         Historical Data
                     </h1>
                     <span className="mt-0.5 text-[0.55rem] tracking-[0.25em] uppercase text-[var(--fg-dim)] data-mono">
-                        Daily OHLCV
+                        Daily OHLCV · Funding
                     </span>
                 </div>
 
@@ -198,14 +234,14 @@ export default function DataPage() {
                         <tbody>
                             {loading && (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-12 text-center text-[var(--fg-dim)]">
+                                    <td colSpan={COLS.length} className="px-4 py-12 text-center text-[var(--fg-dim)]">
                                         Loading…
                                     </td>
                                 </tr>
                             )}
                             {!loading && pageRows.length === 0 && (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-12 text-center text-[var(--fg-dim)]">
+                                    <td colSpan={COLS.length} className="px-4 py-12 text-center text-[var(--fg-dim)]">
                                         No data
                                     </td>
                                 </tr>
@@ -239,6 +275,9 @@ export default function DataPage() {
                                     </td>
                                     <td className="px-4 py-2 data-mono text-right text-[var(--fg-dim)]">
                                         {r.trades > 0 ? Number(r.trades).toLocaleString() : "—"}
+                                    </td>
+                                    <td className="px-4 py-2 data-mono text-right" style={{ color: pctColour(r.funding) }}>
+                                        {fmtPct(r.funding)}
                                     </td>
                                 </tr>
                             ))}

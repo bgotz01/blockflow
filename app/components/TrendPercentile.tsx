@@ -79,8 +79,6 @@ function presetToFrom(preset: Preset, maxTime: number): number {
 
 type InnerProps = {
     maData: MAPoint[];
-    activeMetrics: Set<Metric>;
-    activePeriods: Set<Period>;
     scoreMetrics: Set<Metric>;
     scorePeriod: Period;
     showScore: boolean;
@@ -90,7 +88,7 @@ type InnerProps = {
     timeScaleRef?: React.RefObject<{ setVisibleRange: (from: number, to: number) => void } | null>;
 };
 
-function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetrics, scorePeriod, showScore, isDark, height, preset, timeScaleRef }: InnerProps) {
+function PercentileChartInner({ maData, scoreMetrics, scorePeriod, showScore, isDark, height, preset, timeScaleRef }: InnerProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const chartRef = useRef<IChartApi | null>(null);
     const maxTimeRef = useRef<number>(0);
@@ -112,14 +110,10 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
 
     // Keep latest props in refs so chart recreation can repopulate after theme change
     const maDataRef = useRef(maData);
-    const activeMetricsRef = useRef(activeMetrics);
-    const activePeriodsRef = useRef(activePeriods);
     const scoreMetricsRef = useRef(scoreMetrics);
     const scorePeriodRef = useRef(scorePeriod);
     const showScoreRef = useRef(showScore);
     useEffect(() => { maDataRef.current = maData; }, [maData]);
-    useEffect(() => { activeMetricsRef.current = activeMetrics; }, [activeMetrics]);
-    useEffect(() => { activePeriodsRef.current = activePeriods; }, [activePeriods]);
     useEffect(() => { scoreMetricsRef.current = scoreMetrics; }, [scoreMetrics]);
     useEffect(() => { scorePeriodRef.current = scorePeriod; }, [scorePeriod]);
     useEffect(() => { showScoreRef.current = showScore; }, [showScore]);
@@ -159,6 +153,10 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
         hi100Ref.current = chart.addSeries(LineSeries, { ...refOpts, color: t.silverDim });
 
         const priceFmt = { type: "custom" as const, formatter: (v: number) => `${Math.round(v)}%`, minMove: 1 };
+        // These nine stay hidden — the chart draws only the Trend Score. They are
+        // still created and populated because the reference rules (0/25/50/75/100)
+        // and the floor/ceil span whatever time range the metric data covers, which
+        // is read off allTimes below.
         for (const m of METRICS) {
             for (const p of PERIODS) {
                 seriesRef.current[m][p] = chart.addSeries(LineSeries, {
@@ -183,7 +181,6 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
                 if (!s) continue;
                 const sd = getSeriesData(d, m, p);
                 s.setData(sd);
-                s.applyOptions({ visible: activeMetricsRef.current.has(m) && activePeriodsRef.current.has(p) });
                 allTimes.push(...sd.map((x) => x.time as number));
             }
         }
@@ -266,16 +263,6 @@ function PercentileChartInner({ maData, activeMetrics, activePeriods, scoreMetri
         }
     }, [preset]);
 
-    // Sync series visibility: visible = metric active AND period active
-    useEffect(() => {
-        for (const m of METRICS) {
-            for (const p of PERIODS) {
-                const visible = activeMetrics.has(m) && activePeriods.has(p);
-                seriesRef.current[m][p]?.applyOptions({ visible });
-            }
-        }
-    }, [activeMetrics, activePeriods]);
-
     // Update score series
     useEffect(() => {
         if (!scoreRef.current) return;
@@ -297,18 +284,10 @@ type Props = {
 
 export default function TrendPercentile({ symbol, isDark, timeScaleRef, height = 420 }: Props) {
     const [maData, setMaData] = useState<MAPoint[]>([]);
-    const [activeMetrics, setActiveMetrics] = useState<Set<Metric>>(new Set());
-    const [activePeriods, setActivePeriods] = useState<Set<Period>>(new Set(["200"] as Period[]));
     const [scoreMetrics, setScoreMetrics] = useState<Set<Metric>>(new Set(METRICS));
     const [scorePeriod, setScorePeriod] = useState<Period>("200");
     const [showScore, setShowScore] = useState(true);
     const [preset, setPreset] = useState<Preset>("5Y");
-
-    const toggleMetric = (m: Metric) =>
-        setActiveMetrics((prev) => { const n = new Set(prev); n.has(m) ? n.delete(m) : n.add(m); return n; });
-
-    const togglePeriod = (p: Period) =>
-        setActivePeriods((prev) => { const n = new Set(prev); n.has(p) ? n.delete(p) : n.add(p); return n; });
 
     const toggleScoreMetric = (m: Metric) =>
         setScoreMetrics((prev) => { const n = new Set(prev); n.has(m) ? n.delete(m) : n.add(m); return n; });
@@ -346,35 +325,6 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
                                 }`}
                         >
                             {pr}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Row 2: Show Lines — metric toggles (left) + MA period toggles (right) */}
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-dim)] flex-wrap gap-y-2">
-                <span className="text-xs text-[var(--fg-dim)]">Show Lines</span>
-
-                {METRICS.map((m) => (
-                    <button key={m} onClick={() => toggleMetric(m)}
-                        className={`segmented-item border ${activeMetrics.has(m)
-                            ? "bg-[var(--bg-raised)] border-[var(--gold-dim)] text-[var(--gold)]"
-                            : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
-                            }`}
-                    >
-                        {METRIC_LABELS[m]}
-                    </button>
-                ))}
-
-                <div className="segmented ml-auto">
-                    {PERIODS.map((p) => (
-                        <button key={p} onClick={() => togglePeriod(p)}
-                            className={`segmented-item border ${activePeriods.has(p)
-                                ? "bg-[var(--bg-raised)] border-[var(--gold-dim)] text-[var(--gold)]"
-                                : "border-[var(--border)] text-[var(--fg-dim)] hover:text-[var(--fg)]"
-                                }`}
-                        >
-                            {p}D
                         </button>
                     ))}
                 </div>
@@ -423,8 +373,6 @@ export default function TrendPercentile({ symbol, isDark, timeScaleRef, height =
             <div className="p-4">
                 <PercentileChartInner
                     maData={maData}
-                    activeMetrics={activeMetrics}
-                    activePeriods={activePeriods}
                     scoreMetrics={scoreMetrics}
                     scorePeriod={scorePeriod}
                     showScore={showScore}

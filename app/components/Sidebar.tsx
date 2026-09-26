@@ -35,6 +35,30 @@ const nav: (NavItem | NavSection)[] = [
         ),
     },
     {
+        label: "Stats",
+        href: "/stats",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" y1="20" x2="4" y2="14" />
+                <line x1="10" y1="20" x2="10" y2="10" />
+                <line x1="16" y1="20" x2="16" y2="16" />
+                <line x1="22" y1="20" x2="22" y2="6" />
+            </svg>
+        ),
+    },
+    {
+        label: "Metrics",
+        href: "/metrics",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="12" width="4" height="9" />
+                <rect x="10" y="7" width="4" height="14" />
+                <rect x="17" y="3" width="4" height="18" />
+                <line x1="3" y1="21" x2="21" y2="21" />
+            </svg>
+        ),
+    },
+    {
         section: "Charts",
         items: [
             {
