@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useCallback, useRef } from "react";
 import CandleChart, { type MAPoint, type MAVisibility, type ChartTimeScaleRef } from "./CandleChart";
 import { useTheme } from "../providers";
+import { fetchJsonCached } from "../lib/fetchCached";
 import type { Candle } from "../lib/hyperliquid";
 import FundingChart from "./FundingChart";
 import { MA_COLORS } from "../lib/chartTheme";
@@ -59,9 +60,9 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
         setError(null);
         try {
             const endpoint = tf === "1d" ? `/api/db/candles-daily/${symbol}` : `/api/db/candles/${symbol}`;
-            const res = await fetch(endpoint);
-            if (!res.ok) throw new Error("Failed to fetch from DB");
-            const rows: DBCandle[] = await res.json();
+            const rows = await fetchJsonCached<DBCandle[]>(endpoint).catch(() => {
+                throw new Error("Failed to fetch from DB");
+            });
             if (rows.length === 0) throw new Error(`No ${tf} data for ${symbol.toUpperCase()} — run the backfill first`);
             setCandles(rows.map((r) => toCandle(r, tf === "1d" ? DAY : 60 * 60 * 1000)));
             setCount(rows.length);
@@ -74,10 +75,7 @@ export default function LocalChart({ symbol, externalTimeScaleRef }: Props) {
 
     const fetchMAs = useCallback(async () => {
         try {
-            const res = await fetch(`/api/db/mas/${symbol.toUpperCase()}`);
-            if (!res.ok) return;
-            const data: MAPoint[] = await res.json();
-            setMaData(data);
+            setMaData(await fetchJsonCached<MAPoint[]>(`/api/db/mas/${symbol.toUpperCase()}`));
         } catch { /* optional */ }
     }, [symbol]);
 

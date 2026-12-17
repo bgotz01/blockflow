@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fetchJsonCached } from "../lib/fetchCached";
 
 // Static market-cap rank order (Sept 2026). Assets not listed here sort
 // alphabetically after the ranked ones. Update periodically as needed.
@@ -45,9 +46,8 @@ export default function AssetSelect({ value, onChange, className = "" }: Props) 
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        fetch("/api/db/assets?grouped=true")
-            .then((r) => r.json())
-            .then((data: GroupedAssets) => {
+        fetchJsonCached<GroupedAssets>("/api/db/assets?grouped=true")
+            .then((data) => {
                 setGroups({ crypto: sortCrypto(data.crypto), macro: data.macro });
             })
             .catch(() => { });

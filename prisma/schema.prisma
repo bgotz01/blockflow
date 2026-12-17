@@ -126,3 +126,61 @@ model MovingAverage {
   @@index([asset, date(sort: Desc)])
   @@map("moving_averages")
 }
+
+// One row per wallet per day, from Hyperliquid's public leaderboard file.
+// Only wallets with >= $1M account value are kept (the file has ~all accounts).
+model WalletLeaderboard {
+  id           BigInt   @id @default(autoincrement())
+  snapshotDate DateTime @map("snapshot_date") @db.Date
+  address      String
+  displayName  String?  @map("display_name")
+  accountValue Decimal  @map("account_value")
+  dayPnl       Decimal  @map("day_pnl")
+  dayRoi       Decimal  @map("day_roi")
+  dayVlm       Decimal  @map("day_vlm")
+  weekPnl      Decimal  @map("week_pnl")
+  weekRoi      Decimal  @map("week_roi")
+  weekVlm      Decimal  @map("week_vlm")
+  monthPnl     Decimal  @map("month_pnl")
+  monthRoi     Decimal  @map("month_roi")
+  monthVlm     Decimal  @map("month_vlm")
+  allTimePnl   Decimal  @map("all_time_pnl")
+  allTimeRoi   Decimal  @map("all_time_roi")
+  allTimeVlm   Decimal  @map("all_time_vlm")
+
+  @@unique([snapshotDate, address])
+  @@index([snapshotDate, weekPnl(sort: Desc)])
+  @@map("wallet_leaderboard")
+}
+
+// Daily equity curve per tracked wallet (>= $1M). Backfilled from Hyperliquid's
+// `portfolio` endpoint (all-time series, last point per UTC day), then extended
+// each day by the leaderboard cron. cum_pnl is all-time cumulative PnL.
+model WalletEquityDaily {
+  id           BigInt   @id @default(autoincrement())
+  address      String
+  date         DateTime @db.Date
+  accountValue Decimal  @map("account_value")
+  cumPnl       Decimal  @map("cum_pnl")
+
+  @@unique([address, date])
+  @@index([date])
+  @@map("wallet_equity_daily")
+}
+
+// End-of-day (UTC) perp position per wallet and coin, for the "pool" of wallets that
+// rank in the leaderboard's top 50. Reconstructed from fills (each fill carries the
+// position size before it), valued at the day's candle close. size > 0 long, < 0 short.
+model WalletPositionDaily {
+  id       BigInt   @id @default(autoincrement())
+  address  String
+  date     DateTime @db.Date
+  coin     String
+  size     Decimal
+  markPx   Decimal  @map("mark_px")
+  notional Decimal  // |size| * markPx, USD
+
+  @@unique([address, date, coin])
+  @@index([date, address])
+  @@map("wallet_position_daily")
+}

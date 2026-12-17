@@ -59,6 +59,17 @@ const nav: (NavItem | NavSection)[] = [
         ),
     },
     {
+        label: "Wallets",
+        href: "/wallets",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3" />
+                <path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3" />
+                <path d="M21 10h-5a2 2 0 0 0 0 4h5z" />
+            </svg>
+        ),
+    },
+    {
         section: "Charts",
         items: [
             {

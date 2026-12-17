@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { chartTheme, UP, DOWN } from "../lib/chartTheme";
+import { fetchJsonCached } from "../lib/fetchCached";
 import {
     createChart,
     ColorType,
@@ -50,9 +51,7 @@ export default function FundingChart({ symbol, isDark, visibleRange, height = 20
 
     const fetchData = useCallback(async () => {
         try {
-            const res = await fetch(`/api/db/funding/${symbol.toUpperCase()}`);
-            if (!res.ok) return;
-            setRows(await res.json());
+            setRows(await fetchJsonCached<FundingRow[]>(`/api/db/funding/${symbol.toUpperCase()}`));
         } catch { /* noop */ }
     }, [symbol]);
 

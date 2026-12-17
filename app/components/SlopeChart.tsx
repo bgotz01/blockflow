@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchJsonCached } from "../lib/fetchCached";
 import { useEffect, useRef, useState, useCallback } from "react";
 import type React from "react";
 import {
@@ -248,9 +249,7 @@ export default function SlopeChart({ symbol, isDark, timeScaleRef, height = 320 
 
     const fetchMAs = useCallback(async () => {
         try {
-            const res = await fetch(`/api/db/mas/${symbol.toUpperCase()}`);
-            if (!res.ok) return;
-            setMaData(await res.json());
+            setMaData(await fetchJsonCached<MAPoint[]>(`/api/db/mas/${symbol.toUpperCase()}`));
         } catch { /* noop */ }
     }, [symbol]);
 

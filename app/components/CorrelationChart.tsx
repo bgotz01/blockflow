@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { chartTheme, correlationColor } from "../lib/chartTheme";
+import { fetchJsonCached } from "../lib/fetchCached";
 import {
     createChart,
     ColorType,
@@ -49,9 +50,7 @@ export default function CorrelationChart({ asset = "BTC", macro = "NDX", isDark,
 
     const fetchData = useCallback(async () => {
         try {
-            const res = await fetch(`/api/db/correlation?asset=${asset}&macro=${macro}&window=${window}`);
-            if (!res.ok) return;
-            const json = await res.json();
+            const json = await fetchJsonCached<{ correlation: { date: string; value: number }[] }>(`/api/db/correlation?asset=${asset}&macro=${macro}&window=${window}`);
             const data: LineData[] = json.correlation.map((p: { date: string; value: number }) => ({
                 time: (new Date(p.date).getTime() / 1000) as Time,
                 value: parseFloat(p.value.toFixed(4)),

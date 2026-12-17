@@ -29,7 +29,9 @@ const RANGES: { label: string; startTime: () => number; interval: Interval }[] =
 ];
 
 export default function ChartPage() {
-    const { coin } = useParams<{ coin: string }>();
+    const { coin: rawCoin } = useParams<{ coin: string }>();
+    // Route params arrive URL-encoded (e.g. "xyz%3AAMD" for HIP-3 builder perps)
+    const coin = decodeURIComponent(rawCoin);
     const router = useRouter();
     const { theme } = useTheme();
 
@@ -59,7 +61,7 @@ export default function ChartPage() {
     useEffect(() => { fetchCandles(interval, startTime); }, [fetchCandles, interval, startTime]);
 
     const handleCoinChange = (val: string) => {
-        if (val && val !== coin.toUpperCase()) router.push(`/chart/${val}`);
+        if (val && val !== coin.toUpperCase()) router.push(`/chart/${encodeURIComponent(val)}`);
     };
 
     const handleInterval = (ivl: Interval) => {

@@ -13,6 +13,10 @@
       "schedule": "10 0 * * *"
     },
     {
+      "path": "/api/cron/wallets",
+      "schedule": "20 0 * * *"
+    },
+    {
       "path": "/api/cron/funding",
       "schedule": "15 * * * *"
     }
